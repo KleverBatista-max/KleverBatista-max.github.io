@@ -1,0 +1,82 @@
+.post.cuadra {
+  max-width: none;
+  padding-top: 34px;
+}
+
+.cuadra-copy {
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.cuadra-copy .shot img {
+  border-radius: 12px;
+}
+
+.cuadra-copy .cuadra-demo {
+  color: var(--mute);
+  font-size: 14px;
+  text-align: left;
+}
+
+.cuadra-tour {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.cuadra-tour figure {
+  margin: 0;
+  padding: 12px 10px;
+  background: var(--raise);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+
+.cuadra-tour a {
+  display: block;
+  border-radius: 10% / 5%;
+}
+
+.cuadra-tour img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cuadra-tour figcaption {
+  margin: 10px 2px 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+
+.cuadra-tour strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 3px;
+  font-family: var(--head);
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.cuadra-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  color: var(--accent);
+}
+
+@media (max-width: 639px) {
+  .post.cuadra {
+    padding-top: 22px;
+  }
+
+  .cuadra-tour {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .cuadra-tour figcaption {
+    margin-inline: 0;
+  }
+}
