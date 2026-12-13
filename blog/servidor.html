@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es" data-en-title="A 1 GB server for everything · John Batista"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un servidor de 1 GB para todo · John Batista</title>
+<meta name="description" content="Cómo dejé liviano el servidor donde corren mis apps: qué sobraba, qué se había quedado colgado y qué aprendí.">
+<meta name="theme-color" content="#0f1418">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/fx.css">
+<script>try{var l=localStorage.getItem('lang')||((navigator.language||'es').slice(0,2)==='es'?'es':'en');document.documentElement.lang=l;document.documentElement.classList.add('l-'+l)}catch(e){}</script>
+</head>
+<body><div class="page">
+<div class="bar"><a class="brand" href="../" aria-label="JK, inicio"><img class="seal" src="../assets/logo.png" alt="" width="30" height="30"></a><button class="lang" type="button" aria-label="Cambiar idioma / Change language"><span data-l="es">ES</span><span data-l="en">EN</span></button></div>
+<main class="post" lang="es">
+  <div class="meta">Diciembre 2026 · Panamá</div>
+  <h1>Un servidor de 1 GB para todo</h1>
+  <p class="lede">Todas mis apps viven en un solo servidor pequeño: 1 procesador y 1 GB de memoria. Ahí corren <a href="cuadra.html">Cuadra</a> con su lector de bancos, la app de <a href="paquetes.html">CJK Cargo</a>, el <a href="recetario.html">Recetario</a>, las <a href="facturas.html">facturas</a>, el <a href="scanner.html">escáner</a> y los <a href="reclamos.html">reclamos</a>. Funcionaba, pero quería que gastara lo mínimo, como si tuviera que correr en un microondas. Un sábado lo revisé completo.</p>
+
+  <h2>Cómo estaba</h2>
+  <p>El servidor usaba 389 MB de memoria y tenía otros 449 MB apartados en el disco (swap). No se caía, pero cargaba cosas que no hacían nada. Antes de tocar algo medí cada servicio, cada tarea programada y cada consulta que salía hacia afuera.</p>
+
+  <h2>Lo que sobraba</h2>
+  <p>La imagen de Ubuntu trae servicios pensados para una computadora con pantalla, y en un servidor no hacen nada:</p>
+  <ul>
+    <li>Un gestor de discos en red (multipath), con un solo disco virtual. Solo ese ocupaba 18 MB.</li>
+    <li>Un gestor de módems, sin módem.</li>
+    <li>El control de batería, el de memorias USB y el de actualizaciones de firmware.</li>
+    <li>La tienda de apps de Ubuntu, sin ninguna app instalada.</li>
+    <li>Varios avisos y noticias que se descargaban solos.</li>
+  </ul>
+  <p>Los apagué todos. Antes revisé que nada dependiera de ellos y guardé la lista para deshacerlo con un comando.</p>
+
+  <h2>Lo que se había quedado colgado</h2>
+  <p>Este fue el mejor hallazgo. Hace un mes dejé una espera escrita así: <code>until ! pgrep -f correr_verif; do sleep 10; done</code>. La idea era esperar a que terminara un proceso. Pero <code>pgrep -f</code> busca el texto en la línea de comandos de todos los procesos, incluido el suyo, y su propia línea contiene «correr_verif». Se encontraba a sí mismo, así que nunca terminó. Pasó <strong>29 días despertándose cada 10 segundos</strong>. Ahora espero por el número del proceso, que no se confunde.</p>
+  <p>También había un navegador de una prueba vieja abierto desde hacía 25 días, y casi 1 GB de archivos temporales de pruebas.</p>
+
+  <h2>Menos consultas hacia afuera</h2>
+  <ul>
+    <li><strong>Cuadra revisa el correo cada 5 minutos</strong> y además leía una carpeta de notas que yo había pausado. Ahora, si está en pausa, ni la abre.</li>
+    <li><strong>Antes de cada vuelta preguntaba por Google Drive</strong>, aunque no hubiera nada que subir. Ahora solo pregunta cuando hay una factura que subir o mover.</li>
+    <li><strong>La app de paquetes se sincroniza con el courier cada 2 horas.</strong> Ahora no lo hace de noche, cuando no se registra nada. Además reescribía los mismos 37 paquetes cada vez aunque nada cambiara; ahora solo guarda lo que cambió, y la primera vuelta después del cambio guardó cero.</li>
+    <li><strong>El cortafuegos anotaba unas 30,000 líneas por semana</strong> de intentos bloqueados. Las apagué, y los registros del sistema quedaron con un tope de 200 MB (tenían 416).</li>
+  </ul>
+
+  <h2>Un dominio propio en vez de un túnel</h2>
+  <p>Al principio las apps salían a internet por un túnel de Tailscale. Ya tenía todo en mi dominio, con Caddy y un certificado por app (<code>cuadra.</code>, <code>app.</code>, <code>tracking.</code>…), así que apagué el túnel. Con eso encontré una trampa: el instalador de la app de paquetes volvía a encender el túnel <strong>en cada actualización</strong>. Si solo lo hubiera apagado, habría vuelto solo. Lo quité del instalador y del script de mudanza.</p>
+
+  <h2>Seguridad</h2>
+  <p>El servidor ya estaba bien cerrado: solo se entra con llave, sin contraseña, y el cortafuegos bloquea todo menos la web. El bloqueador de intentos ya había frenado 137 direcciones. Aun así ajusté dos detalles. La app de reclamos escuchaba en todas las direcciones, protegida solo por el cortafuegos; ahora escucha solo dentro del servidor. Y apagué la opción de abrir ventanas gráficas por SSH, que aquí no sirve.</p>
+
+  <h2>Un banco que se trababa</h2>
+  <p>Uno de los bancos fallaba casi todas las tardes y lo había quitado de la lectura de las 6:30. Resultó que no era la hora. El navegador del lector guardaba cookies y caché viejas, y con ellas la protección del banco le negaba los archivos de la página: quedaba en blanco. Con un navegador limpio entraba bien. Encima, el banco había puesto un anuncio a pantalla completa que tapaba la tarjeta. Ahora el lector borra lo viejo antes de entrar y cierra el anuncio. Esa misma noche volvió a la lectura de las 6:30 y leyó los cuatro bancos.</p>
+
+  <h2>Cómo quedó</h2>
+  <p>Después de instalar 37 actualizaciones y reiniciar, el servidor usa unos 550 MB de memoria y <strong>nada en swap</strong>. Antes eran 389 MB más 449 MB en el disco, así que en total son unos 290 MB menos. Una parte de eso es efecto del reinicio, no de mis cambios; lo sabré bien en unos días. El disco quedó a la mitad, con 12 GB libres.</p>
+
+  <h2>Lo que salió mal</h2>
+  <p>Al cambiar la línea donde la app de reclamos elige su dirección, mi comentario se tragó el final de la línea, y la app estuvo caída unos dos minutos. Lo vi enseguida porque probé la página después de cada cambio. Eso es justo lo que me salvó.</p>
+
+  <h2>Lo que aprendí</h2>
+  <ul>
+    <li><strong>Medir antes de apagar.</strong> Lo que más gastaba no era lo que yo creía.</li>
+    <li><strong>Lo que corre solo hay que mirarlo de vez en cuando.</strong> Una espera mal escrita puede vivir un mes sin que nadie la vea.</li>
+    <li><strong>Apagar algo no basta si un script lo vuelve a prender.</strong> Hay que buscar quién lo enciende.</li>
+    <li><strong>Probar después de cada cambio,</strong> no al final.</li>
+  </ul>
+  <hr>
+  <p class="foot">Hecho en Panamá.</p>
+</main>
+<main class="post" lang="en">
+  <div class="meta">December 2026 · Panama</div>
+  <h1>A 1 GB server for everything</h1>
+  <p class="lede">All my apps live on one small server: 1 processor and 1 GB of memory. It runs <a href="cuadra.html">Cuadra</a> with its bank reader, the <a href="paquetes.html">CJK Cargo</a> app, the <a href="recetario.html">prescription pad</a>, <a href="facturas.html">invoices</a>, the <a href="scanner.html">scanner</a> and <a href="reclamos.html">claims</a>. It worked, but I wanted it to use as little as possible, as if it had to run on a microwave. One Saturday I went through all of it.</p>
+
+  <h2>Where it started</h2>
+  <p>The server was using 389 MB of memory, with another 449 MB pushed out to disk (swap). It never crashed, but it was carrying things that did nothing. Before touching anything I measured every service, every scheduled task and every request going out.</p>
+
+  <h2>What was extra</h2>
+  <p>The Ubuntu image ships services meant for a computer with a screen, and on a server they do nothing:</p>
+  <ul>
+    <li>A network-disk manager (multipath) on a single virtual disk. That one alone took 18 MB.</li>
+    <li>A modem manager, with no modem.</li>
+    <li>Battery, USB-drive and firmware-update services.</li>
+    <li>Ubuntu's app store, with no apps installed.</li>
+    <li>Several notices and news feeds that downloaded on their own.</li>
+  </ul>
+  <p>I turned them all off. First I checked nothing depended on them, and I saved the list so it can be undone with one command.</p>
+
+  <h2>What was stuck</h2>
+  <p>This was the best find. A month ago I left a wait written like this: <code>until ! pgrep -f correr_verif; do sleep 10; done</code>. The idea was to wait for a process to finish. But <code>pgrep -f</code> searches the command line of every process, including its own, and its own line contains “correr_verif”. It kept finding itself, so it never ended. It spent <strong>29 days waking up every 10 seconds</strong>. Now I wait on the process number, which can't get confused.</p>
+  <p>There was also a browser from an old test, open for 25 days, and almost 1 GB of temporary test files.</p>
+
+  <h2>Fewer outgoing requests</h2>
+  <ul>
+    <li><strong>Cuadra checks email every 5 minutes</strong> and was also reading a notes folder I had paused. Now, if it's paused, it doesn't even open it.</li>
+    <li><strong>It asked about Google Drive before every round</strong>, even with nothing to upload. Now it only asks when there's an invoice to upload or move.</li>
+    <li><strong>The packages app syncs with the courier every 2 hours.</strong> Now it skips the night, when nothing gets registered. It also rewrote the same 37 packages every time even when nothing had changed; now it only saves what changed, and the first round after the change saved zero.</li>
+    <li><strong>The firewall wrote about 30,000 lines a week</strong> of blocked attempts. I turned that off, and the system logs now have a 200 MB cap (they were at 416).</li>
+  </ul>
+
+  <h2>My own domain instead of a tunnel</h2>
+  <p>At first the apps reached the internet through a Tailscale tunnel. I already had everything on my own domain, with Caddy and a certificate per app (<code>cuadra.</code>, <code>app.</code>, <code>tracking.</code>…), so I turned the tunnel off. That's how I found a trap: the packages app installer switched the tunnel back on <strong>on every update</strong>. Had I only turned it off, it would have come back by itself. I removed it from the installer and from the migration script.</p>
+
+  <h2>Security</h2>
+  <p>The server was already locked down: key-only login, no passwords, and a firewall that blocks everything but the web. The intrusion blocker had already stopped 137 addresses. I still tightened two details. The claims app was listening on every address, protected only by the firewall; now it listens only inside the server. And I turned off graphical windows over SSH, which are useless here.</p>
+
+  <h2>A bank that kept getting stuck</h2>
+  <p>One of the banks failed almost every afternoon, and I had dropped it from the 6:30 read. It turned out the time wasn't the problem. The reader's browser kept old cookies and cache, and with them the bank's protection refused the page's files: it stayed blank. A clean browser got in fine. On top of that, the bank had added a full-screen ad covering the card. Now the reader clears the old data before signing in and closes the ad. That same night it was back in the 6:30 read and all four banks came through.</p>
+
+  <h2>Where it ended up</h2>
+  <p>After 37 updates and a restart, the server uses about 550 MB of memory and <strong>nothing in swap</strong>. Before it was 389 MB plus 449 MB on disk, so about 290 MB less in total. Part of that is the restart, not my changes; I'll know for sure in a few days. The disk ended up half full, with 12 GB free.</p>
+
+  <h2>What went wrong</h2>
+  <p>When I changed the line where the claims app picks its address, my comment swallowed the end of the line and the app was down for about two minutes. I caught it right away because I tested the page after every change. That is exactly what saved me.</p>
+
+  <h2>What I learned</h2>
+  <ul>
+    <li><strong>Measure before switching off.</strong> What used the most wasn't what I expected.</li>
+    <li><strong>Things that run by themselves need a look now and then.</strong> A badly written wait can live for a month without anyone noticing.</li>
+    <li><strong>Switching something off isn't enough if a script turns it back on.</strong> Find out who switches it on.</li>
+    <li><strong>Test after every change,</strong> not at the end.</li>
+  </ul>
+  <hr>
+  <p class="foot">Made in Panama.</p>
+</main>
+
+</div>
+<script src="../assets/fx.js"></script>
+</body></html>
