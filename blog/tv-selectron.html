@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es" data-en-title="The Fire TV remote · John Batista"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control del Fire TV · John Batista</title>
+<meta name="description" content="Cómo logré que el control del Fire TV maneje el volumen y el encendido de un televisor que no lo entendía: infrarrojo, Bluetooth y un indicador con mi sello.">
+<meta name="theme-color" content="#0f1418">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/fx.css">
+<script>try{var l=localStorage.getItem('lang')||((navigator.language||'es').slice(0,2)==='es'?'es':'en');document.documentElement.lang=l;document.documentElement.classList.add('l-'+l)}catch(e){}</script>
+</head>
+<body><div class="page">
+<div class="bar"><a class="brand" href="../" aria-label="JK, inicio"><img class="seal" src="../assets/logo.png" alt="" width="30" height="30"></a><button class="lang" type="button" aria-label="Cambiar idioma / Change language"><span data-l="es">ES</span><span data-l="en">EN</span></button></div>
+<main class="post" lang="es">
+  <div class="meta">Diciembre 2026 · Panamá</div>
+  <h1>El control del Fire TV en un televisor que no lo entendía</h1>
+  <p class="lede">Conecté un Fire TV a un Selectron y el control solo servía a medias: no subía el volumen ni apagaba el televisor. Terminé abriendo el TV por dentro, con mucha prueba y error y varios asistentes de IA trabajando en paralelo. Esta es la historia, incluido lo que no funcionó.</p>
+
+  <h2>El problema</h2>
+  <p>El control del Fire TV maneja el televisor por infrarrojo o por HDMI‑CEC. Este Selectron no obedecía ninguno de los dos para el volumen, así que en la mesa vivían dos controles. Yo quería uno solo, incluso con el control debajo de una sábana.</p>
+
+  <h2>Mi primera pista era falsa</h2>
+  <p>Una investigación decía que era un televisor Tizen, de la familia Samsung, y que se podía mandar el volumen por red. No lo era: por dentro es <strong>Android 15</strong> con una placa de CVTE, un fabricante chino que vende la base de muchas marcas. Los puertos de la API de Samsung ni existían. Aprendí a mirar el aparato antes de creerle al papel.</p>
+
+  <h2>Entrar por la puerta de atrás</h2>
+  <p>Con la depuración por red de Android (ADB) pude leer el televisor. Ahí apareció lo importante: una tabla de códigos infrarrojos en un archivo, con espacio libre para un segundo control. Puse el Fire TV a imitar a un Samsung, capturé exactamente qué códigos mandaba para <strong>volumen, silencio y encendido</strong> y los escribí en esa tabla. Desde entonces el control del Fire TV manda en el televisor, sin cables ni WiFi. Quedó un detalle honesto: después de un corte de luz, el primer encendido todavía exige el control original.</p>
+
+  <h2>Los callejones sin salida</h2>
+  <ul>
+    <li><strong>Volumen por HDMI‑CEC.</strong> Fire OS ignora a propósito el volumen cuando la salida es HDMI y no deja que otras apps hablen CEC.</li>
+    <li><strong>Hacer pasar al televisor por barra de sonido.</strong> Su chip CEC solo acepta una dirección.</li>
+    <li><strong>La WiFi de la casa.</strong> En ese cuarto llega débil y se cae cuando quiere. Todo lo que dependía de ella era frágil.</li>
+  </ul>
+
+  <h2>Debajo de la sábana</h2>
+  <p>El infrarrojo necesita apuntar. Pero el control del Fire TV también manda cada tecla por Bluetooth, y Fire OS la descarta… después de dejarla escrita en su registro. Hice una app que lee ese registro y avisa al televisor, y otra en el televisor que mueve el volumen. Primero el aviso viajaba por WiFi. Luego intenté anunciarlo por Bluetooth de baja energía y descubrí que el Android del televisor <strong>no deja a ninguna app escuchar</strong>: el sistema rechaza el escaneo. La salida, que encontró otra sesión de Codex, fue usar el Bluetooth clásico, con un canal de datos directo entre los dos aparatos y mensajes firmados. Así no depende de la WiFi.</p>
+
+  <h2>Un volumen con mi sello</h2>
+  <p>El televisor mostraba una barra redonda de fábrica y, además, la mía. Dejé una sola. Alrededor de mi logo JK hay un anillo de rayitas que se encienden con el volumen, y las letras se deforman hasta convertirse en el número y vuelven a ser JK cuando termina. El arranque también cambió: fondo negro y mi sello, en lugar del logo del fabricante.</p>
+
+  <h2>AirPlay, sin pagar</h2>
+  <p>En el Fire TV instalé un receptor de AirPlay de código abierto. Del iPhone sale la pantalla, las fotos y los videos, y no pagué ninguna aplicación.</p>
+
+  <h2>Lo que sigue pendiente</h2>
+  <p>La PlayStation a veces se despierta sola por HDMI‑CEC cuando el televisor cambia de entrada. El firmware ya bloquea la primera orden, pero no siempre la segunda, y todavía no encuentro un ajuste que la frene sin romper lo demás.</p>
+
+  <h2>Lo que me quedó</h2>
+  <p>Casi todo lo que parecía imposible tenía una puerta lateral: otro canal, otro archivo, otra forma de decir lo mismo. Y lo más útil no fue ninguna herramienta, sino anotar cada callejón sin salida para no volver a recorrerlo.</p>
+  <hr>
+  <p class="foot">Hecho en Panamá.</p>
+</main>
+<main class="post" lang="en">
+  <div class="meta">December 2026 · Panama</div>
+  <h1>The Fire TV remote on a TV that didn't understand it</h1>
+  <p class="lede">I plugged a Fire TV into a Selectron and its remote only half worked: no volume, no power off. I ended up opening the TV from the inside, with a lot of trial and error and several AI assistants working in parallel. This is the story, including what didn't work.</p>
+
+  <h2>The problem</h2>
+  <p>The Fire TV remote controls the TV over infrared or HDMI‑CEC. This Selectron obeyed neither for volume, so two remotes lived on the table. I wanted just one, even with it under a blanket.</p>
+
+  <h2>My first lead was wrong</h2>
+  <p>A write‑up said it was a Tizen (Samsung family) TV and that volume could be sent over the network. It wasn't: inside it is <strong>Android 15</strong> on a CVTE board, a Chinese maker that supplies the base for many brands. The Samsung API ports didn't even exist. I learned to look at the device before believing the paper.</p>
+
+  <h2>Going in the back door</h2>
+  <p>With Android's network debugging (ADB) I could read the TV. The important find was a file with a table of infrared codes and room for a second remote. I set the Fire TV to imitate a Samsung, captured exactly which codes it sent for <strong>volume, mute and power</strong> and wrote them into that table. Since then the Fire TV remote runs the TV, with no cables and no WiFi. One honest caveat: after a power cut, the first power‑on still needs the original remote.</p>
+
+  <h2>The dead ends</h2>
+  <ul>
+    <li><strong>Volume over HDMI‑CEC.</strong> Fire OS deliberately ignores volume on HDMI output and won't let other apps speak CEC.</li>
+    <li><strong>Making the TV pose as a soundbar.</strong> Its CEC chip only accepts one address.</li>
+    <li><strong>The house WiFi.</strong> In that room it's weak and drops whenever it likes. Anything that depended on it was fragile.</li>
+  </ul>
+
+  <h2>Under the blanket</h2>
+  <p>Infrared needs aiming. But the Fire TV remote also sends every key over Bluetooth, and Fire OS discards it… after writing it to its log. I made an app that reads that log and tells the TV, and another on the TV that moves the volume. At first the message travelled over WiFi. Then I tried announcing it over Bluetooth Low Energy and found that the TV's Android <strong>won't let any app listen</strong>: the system refuses the scan. The way out, found by another Codex session, was classic Bluetooth, with a direct data channel between the two devices and signed messages. Now it doesn't depend on WiFi.</p>
+
+  <h2>A volume with my seal</h2>
+  <p>The TV showed a round factory bar and mine too. I kept one. Around my JK logo there's a ring of ticks that light up with the volume, and the letters morph into the number and back into JK when it's over. The boot screen changed too: black background and my seal instead of the manufacturer's logo.</p>
+
+  <h2>AirPlay, for free</h2>
+  <p>I installed an open‑source AirPlay receiver on the Fire TV. The iPhone sends its screen, photos and videos, and I paid for no app.</p>
+
+  <h2>Still open</h2>
+  <p>The PlayStation sometimes wakes itself over HDMI‑CEC when the TV changes input. The firmware already blocks the first command but not always the second, and I haven't found a setting that stops it without breaking the rest.</p>
+
+  <h2>What stayed with me</h2>
+  <p>Almost everything that looked impossible had a side door: another channel, another file, another way of saying the same thing. And the most useful thing wasn't any tool, it was writing down every dead end so I wouldn't walk it twice.</p>
+  <hr>
+  <p class="foot">Made in Panama.</p>
+</main>
+</div>
+<script src="../assets/fx.js"></script>
+</body></html>
