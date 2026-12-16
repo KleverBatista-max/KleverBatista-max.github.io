@@ -41,7 +41,9 @@
   <h2>Apagar el televisor con la PlayStation</h2>
   <p>La regla que más quería: si apago la PlayStation en HDMI 3, el televisor se apaga solo. Ya la había hecho y se rompió. Cuando la consola se apaga, el Fire TV toma la entrada por HDMI-CEC unos 6 segundos después, y mi código esperaba más que eso.</p>
   <p>La reescribí para mirar una secuencia: señal estable, señal perdida y los 5 voltios del puerto en cero durante 3 segundos. Salir de la consola con Home no cuenta, porque ahí sigue encendida. La probé con 7 casos simulados y luego con la consola de verdad: la apagué y el televisor se apagó a los 4 segundos.</p>
-  <p>Queda un detalle de arranque. Si el televisor se durmió en HDMI 3, al despertar empieza ahí, y ese paso por HDMI 3 puede encender la PlayStation. Lo que quiero es que arranque en la entrada de quien lo despierta: HDMI 3 si lo prende la consola, HDMI 1 si lo prende el Fire TV. Descarté cambiar de entrada al dormirse, porque el Fire TV podría volver a despertarlo. Lo que estoy probando es hacerlo al encender, y solo cuando lo despierta un mensaje HDMI-CEC: si queda en HDMI 3 y la consola está apagada, lo paso a HDMI 1. Si lo enciendo con el botón normal, queda donde se apagó. Todavía no sé si el paso por HDMI 3 es tan rápido que ya no la enciende.</p>
+  <p>El arranque me costó más que todo lo demás. Quería que el televisor arrancara en la entrada de quien lo despierta: HDMI 3 si lo prende la consola, HDMI 1 si lo prende el Fire TV y, con el botón normal, donde se apagó. A veces lo hacía bien y a veces no, desde antes de que yo tocara nada.</p>
+  <p>Leyendo los registros encontré la causa: el sistema del televisor recuerda la última entrada en dos lugares distintos y, al despertar, vuelve a ella por su cuenta. Si esa entrada era HDMI 3, encendía la consola aunque lo hubiera despertado el Fire TV; si era HDMI 1, despertaba al Fire TV y los dos se peleaban la pantalla. Ahora, al dormirse, el televisor deja anotada su propia pantalla de inicio en esos dos lugares, que no le habla a ningún aparato, y al despertar mi app abre la entrada de quien lo encendió. Lo probé desenchufándolo y haciendo el recorrido completo con un solo control.</p>
+  <p>En esa prueba apareció un error mío: la app arranca tan temprano que el almacenamiento normal todavía está cerrado, y una línea que guardaba la última entrada ahí impedía que arrancara el vigilante del HDMI. Desde entonces corro una prueba automática después de cada reinicio que revisa cada pieza.</p>
 
   <h2>Una PC como puente</h2>
   <p>La WiFi del televisor es débil, así que trabajé con una PC conectada por cable directo al televisor, compartiéndole internet y con un túnel para entrar desde fuera. No quiero que esa PC quede dedicada a esto, así que tiene dos accesos directos en el escritorio, «Activar» y «Desactivar». Desactivado, el cable de red es un cable normal. El televisor y el Fire TV funcionan sin ella.</p>
@@ -55,8 +57,8 @@
 
   <h2>Lo que sigue pendiente</h2>
   <ul>
-    <li>Si salgo de la PlayStation con Home y la dejo encendida, el receptor HDMI del televisor se atasca y el Fire TV se queda sin imagen hasta que apague la consola. Cambiar de entrada y reiniciar no lo arregla. Tengo que resolverlo antes de darlo por terminado.</li>
-    <li>El ícono de la app del volumen en el Fire TV sigue siendo el robot verde. Cambiarlo obliga a reinstalarla y a emparejar de nuevo las dos mitades.</li>
+    <li>Nada que me moleste en el día a día. Al prender, se ve un instante la pantalla de inicio del televisor antes de la entrada correcta.</li>
+    <li>Apagué compartir pantalla, DLNA y Miracast, que traía de fábrica y no uso: para eso está el Fire TV. Liberan unos 50 MB de memoria.</li>
   </ul>
 
   <h2>Lo que me quedó</h2>
@@ -89,7 +91,9 @@
   <h2>Turning the TV off with the PlayStation</h2>
   <p>The rule I wanted most: if I turn the PlayStation off on HDMI 3, the TV turns itself off. I'd built it once and it broke. When the console shuts down, the Fire TV takes the input over HDMI-CEC about 6 seconds later, and my code waited longer than that.</p>
   <p>I rewrote it to watch a sequence: steady signal, lost signal, and the port's 5 volts at zero for 3 seconds. Leaving the console with Home doesn't count, because it stays on there. I tested it with 7 simulated cases and then with the real console: I turned it off and the TV went off 4 seconds later.</p>
-  <p>One startup detail remains. If the TV went to sleep on HDMI 3, it starts there when it wakes, and that pass through HDMI 3 can switch the PlayStation on. I want it to start on the input of whoever woke it: HDMI 3 if the console turns it on, HDMI 1 if the Fire TV does. I dropped switching inputs at sleep time, because the Fire TV might wake it again. What I'm testing is doing it at power-on, and only when an HDMI-CEC message wakes it: if it comes up on HDMI 3 and the console is off, I move it to HDMI 1. If I turn it on with the regular power button, it stays where it was. I don't know yet whether the pass through HDMI 3 is fast enough to stop switching the console on.</p>
+  <p>Startup cost me more than everything else. I wanted the TV to start on the input of whoever wakes it: HDMI 3 if the console turns it on, HDMI 1 if the Fire TV does and, with the regular power button, wherever it was turned off. Sometimes it got it right and sometimes it didn't, even before I touched anything.</p>
+  <p>Reading the logs I found why: the TV's system remembers the last input in two different places and, on wake, goes back to it on its own. If that input was HDMI 3, it switched the console on even when the Fire TV had woken it; if it was HDMI 1, it woke the Fire TV and the two fought over the screen. Now, when it goes to sleep, the TV records its own home screen in both places, which talks to no device, and on wake my app opens the input of whoever turned it on. I tested it by unplugging it and running the whole route with one remote.</p>
+  <p>That test exposed a mistake of mine: the app starts so early that normal storage is still locked, and one line saving the last input there kept the HDMI watcher from starting. Since then I run an automatic check after every reboot that looks at each piece.</p>
 
   <h2>A PC as a bridge</h2>
   <p>The TV's WiFi is weak, so I worked with a PC wired straight to the TV, sharing its internet, with a tunnel to reach in from outside. I don't want that PC dedicated to this, so it has two desktop shortcuts, "Activate" and "Deactivate". Deactivated, the network cable is a normal cable. The TV and the Fire TV work without it.</p>
@@ -103,8 +107,8 @@
 
   <h2>What is still open</h2>
   <ul>
-    <li>If I leave the PlayStation with Home while it's still on, the TV's HDMI receiver jams and the Fire TV loses its picture until I turn the console off. Switching inputs and rebooting doesn't fix it. I have to solve it before calling this done.</li>
-    <li>The volume app's icon on the Fire TV is still the green robot. Changing it means reinstalling it and re-pairing the two halves.</li>
+    <li>Nothing that bothers me day to day. On power-on, the TV's home screen shows for an instant before the right input.</li>
+    <li>I turned off screen sharing, DLNA and Miracast, which came from the factory and I don't use: that's what the Fire TV is for. It frees about 50 MB of memory.</li>
   </ul>
 
   <h2>What stayed with me</h2>
