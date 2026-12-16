@@ -41,7 +41,7 @@
   <h2>Apagar el televisor con la PlayStation</h2>
   <p>La regla que más quería: si apago la PlayStation en HDMI 3, el televisor se apaga solo. Ya la había hecho y se rompió. Cuando la consola se apaga, el Fire TV toma la entrada por HDMI-CEC unos 6 segundos después, y mi código esperaba más que eso.</p>
   <p>La reescribí para mirar una secuencia: señal estable, señal perdida y los 5 voltios del puerto en cero durante 3 segundos. Salir de la consola con Home no cuenta, porque ahí sigue encendida. La probé con 7 casos simulados y luego con la consola de verdad: la apagué y el televisor se apagó a los 4 segundos.</p>
-  <p>Un efecto raro: si el televisor se dormía en HDMI 3, al despertar pasaba por HDMI 3 y prendía la PlayStation. Ahora lo dejo en HDMI 1 justo antes de dormir, y despierta directo en el Fire TV. A veces, la primera vez que lo despierto, vuelve a apagarse: seguía en HDMI 3 sin consola y la regla hace su trabajo. Lo dejé así.</p>
+  <p>A veces, la primera vez que despierto el televisor, vuelve a apagarse: se había dormido en HDMI 3 sin consola y la regla hace su trabajo. Lo dejé así a propósito. Despertarlo con Home en el Fire TV lo lleva a HDMI 1 sin encender la PlayStation.</p>
 
   <h2>Una PC como puente</h2>
   <p>La WiFi del televisor es débil, así que trabajé con una PC conectada por cable directo al televisor, compartiéndole internet y con un túnel para entrar desde fuera. No quiero que esa PC quede dedicada a esto, así que tiene dos accesos directos en el escritorio, «Activar» y «Desactivar». Desactivado, el cable de red es un cable normal. El televisor y el Fire TV funcionan sin ella.</p>
@@ -89,7 +89,7 @@
   <h2>Turning the TV off with the PlayStation</h2>
   <p>The rule I wanted most: if I turn the PlayStation off on HDMI 3, the TV turns itself off. I'd built it once and it broke. When the console shuts down, the Fire TV takes the input over HDMI-CEC about 6 seconds later, and my code waited longer than that.</p>
   <p>I rewrote it to watch a sequence: steady signal, lost signal, and the port's 5 volts at zero for 3 seconds. Leaving the console with Home doesn't count, because it stays on there. I tested it with 7 simulated cases and then with the real console: I turned it off and the TV went off 4 seconds later.</p>
-  <p>One odd side effect: if the TV went to sleep on HDMI 3, it woke up passing through HDMI 3 and switched the PlayStation on. Now I leave it on HDMI 1 right before sleeping, and it wakes straight into the Fire TV. Sometimes the first time I wake it, it switches off again: it was still on HDMI 3 with no console, and the rule is doing its job. I left it that way.</p>
+  <p>Sometimes, the first time I wake the TV, it switches off again: it had gone to sleep on HDMI 3 with no console, and the rule is doing its job. I left it that way on purpose. Waking it with Home on the Fire TV takes it to HDMI 1 without switching the PlayStation on.</p>
 
   <h2>A PC as a bridge</h2>
   <p>The TV's WiFi is weak, so I worked with a PC wired straight to the TV, sharing its internet, with a tunnel to reach in from outside. I don't want that PC dedicated to this, so it has two desktop shortcuts, "Activate" and "Deactivate". Deactivated, the network cable is a normal cable. The TV and the Fire TV work without it.</p>
