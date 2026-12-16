@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es" data-en-title="One remote for the TV, the Fire TV and the PlayStation · John Batista"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un solo control para el televisor, el Fire TV y la PlayStation · John Batista</title>
+<meta name="description" content="Segunda parte: que el control del Fire TV navegue el menú del televisor, apps con mi ícono para abrirlo, apagar el TV cuando se apaga la PlayStation y que todo arranque solo.">
+<meta name="theme-color" content="#0f1418">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/fx.css">
+<script>try{var l=localStorage.getItem('lang')||((navigator.language||'es').slice(0,2)==='es'?'es':'en');document.documentElement.lang=l;document.documentElement.classList.add('l-'+l)}catch(e){}</script>
+</head>
+<body><div class="page">
+<div class="bar"><a class="brand" href="../" aria-label="JK, inicio"><img class="seal" src="../assets/logo.png" alt="" width="30" height="30"></a><button class="lang" type="button" aria-label="Cambiar idioma / Change language"><span data-l="es">ES</span><span data-l="en">EN</span></button></div>
+<main class="post" lang="es">
+  <div class="meta">Diciembre 2026 · Panamá</div>
+  <h1>Un solo control para el televisor, el Fire TV y la PlayStation</h1>
+  <p class="lede">Segunda parte de <a href="tv-selectron.html">El control del Fire TV</a>. Ya manejaba el volumen y el encendido. Faltaba lo difícil: moverme por el menú del propio televisor, abrirlo con una app mía, que la PlayStation apagara el televisor al apagarse y que todo arrancara solo, sin que yo tuviera que correr nada a mano. Esto es lo que salió bien y lo que no.</p>
+
+  <h2>El problema</h2>
+  <p>El control del Fire TV solo manda al televisor volumen, encendido y entrada. Las flechas, el OK y el Atrás se quedan en el Fire TV. Entonces, para entrar a los ajustes del televisor, tenía que buscar el otro control. Quería un solo control, también para la PlayStation.</p>
+
+  <h2>Un teclado que no existe</h2>
+  <p>Las apps normales no pueden inventar teclas en un Android que no es suyo: el permiso para eso es solo del sistema. Pero Android trae una herramienta, <code>uinput</code>, que crea un teclado virtual completo. Para el sistema es un teclado USB más, y las teclas de ese teclado mueven el foco de verdad. Hice que mi app del televisor le escriba esas flechas cuando el control del Fire las manda por Bluetooth.</p>
+  <p>El problema fue que el teclado no aparecía solo al encender el televisor. Pasé horas con mensajes como <em>«no domain transition»</em>, hasta entender que el arranque de Android se niega a lanzar un servicio nuevo si no le dices con qué permisos de seguridad corre. Una línea en la configuración del servicio lo resolvió. Después comprobé que ni el teclado ni nada de lo que dependía de mí se perdía al reiniciar el televisor: apago, enciendo y todo vuelve solo en unos 80 segundos.</p>
+
+  <h2>Una app que abre el menú del televisor</h2>
+  <p>Hice una app para el Fire TV, «Menú TV», con su ícono y su portada, en la fila de apps junto a HDMI 3. Al abrirla, el televisor muestra su menú. Mi primer intento mandaba la tecla equivocada y solo abría el selector de entradas. La solución fue escuchar al control original: puse el televisor a registrar el infrarrojo, pulsé el botón Home del control del televisor y vi exactamente qué tecla manda. La app manda esa misma. No adiviné: copié lo que hace el original.</p>
+  <p>Detalles que me costaron un rato: la app no hacía nada porque le faltaba un permiso interno que sí tenía la de la PlayStation, y el inicio del Fire TV guarda el ícono de cada app la primera vez que la ve; si lo cambias, tienes que reinstalarla.</p>
+
+  <h2>Que el Fire TV se quede quieto</h2>
+  <p>Mientras uso el control con el televisor o con la PlayStation, el Fire TV de fondo también recibía las flechas y se movía solo. Agregué un servicio de accesibilidad en el Fire TV que, cuando esas teclas son para otro aparato, se las queda y las manda al televisor. Esto me falta verlo funcionando del todo con el control en la mano.</p>
+
+  <h2>Apagar el televisor cuando se apaga la PlayStation</h2>
+  <p>La regla que más quería: si apago la PlayStation en HDMI 3, el televisor debe apagarse solo, sin que yo toque nada. Ya lo había hecho una vez y se rompió, porque cuando la consola se apaga el Fire TV toma la entrada por HDMI‑CEC unos seis segundos después, antes de que mi código se decidiera. Lo reescribí para detectar tres cosas seguidas: señal estable, luego pérdida de señal y luego los 5 voltios del puerto en cero durante tres segundos. Salir de la PlayStation con el botón Home no cuenta, porque ahí la consola sigue encendida. La probé con casos simulados y después de verdad: apagué la consola y el televisor se apagó en unos cuatro segundos.</p>
+  <p>Tuve que ajustar otra cosa: si el televisor se dormía en HDMI 3, al despertar pasaba por HDMI 3 y encendía la PlayStation sin que yo quisiera. Ahora, justo antes de dormir, lo dejo en HDMI 1, que es el Fire TV. Al despertar va directo ahí.</p>
+
+  <h2>Una PC como puente de trabajo</h2>
+  <p>El televisor tiene una WiFi débil, así que trabajé con una PC conectada por cable de red directamente al televisor, compartiéndole internet, con un túnel para poder entrar desde fuera. Como no quiero que esa PC quede dedicada a esto, le puse dos accesos directos en el escritorio: «Activar» y «Desactivar». Desactivado, el cable de red vuelve a ser un cable normal. El televisor y el Fire TV funcionan sin la PC; solo la uso para trabajar en ellos.</p>
+
+  <h2>Lo que revisé y arreglé</h2>
+  <ul>
+    <li>Una auditoría de fallos encontró que mi teclado virtual podía congelar el volumen si no había quien leyera su canal. Ahora escribe en un hilo aparte y falla al instante en lugar de esperar.</li>
+    <li>Dos arranques reales de todo el sistema, sin tocar nada a mano, para confirmar que cada pieza vuelve sola.</li>
+    <li>Quité del televisor varias herramientas de prueba que no deberían estar en un aparato terminado, y guardé las contraseñas fuera del código.</li>
+  </ul>
+
+  <h2>Lo que sigue pendiente</h2>
+  <ul>
+    <li>Si salgo de la PlayStation con Home y la dejo encendida, el receptor HDMI del televisor se atasca y el Fire TV se queda sin imagen hasta que apague la consola. Probé cambiar de entrada y reiniciar; no lo arregla. Lo tengo que resolver antes de dar esto por terminado.</li>
+    <li>A veces, después de apagar la consola, el televisor encendió y volvió a apagarse. No sé todavía por qué.</li>
+    <li>El ícono de la app del volumen en el Fire TV sigue siendo el robot verde: cambiarlo implica reinstalarla y volver a emparejar las dos mitades.</li>
+  </ul>
+
+  <h2>Lo que me quedó</h2>
+  <p>Cuando algo no se deja controlar, mira lo que hace el original. Escuchar al control del televisor me ahorró adivinar tecla por tecla. Y lo que no se prueba reiniciando todo no está terminado: casi todos mis errores de hoy venían de algo que yo había hecho a mano y que el aparato no repetía solo.</p>
+  <hr>
+  <p class="foot">Hecho en Panamá.</p>
+</main>
+<main class="post" lang="en">
+  <div class="meta">December 2026 · Panama</div>
+  <h1>One remote for the TV, the Fire TV and the PlayStation</h1>
+  <p class="lede">Part two of <a href="tv-selectron.html">The Fire TV remote</a>. Volume and power already worked. The hard part was left: moving through the TV's own menu, opening it with an app of mine, having the PlayStation turn the TV off when it turns off, and making everything start by itself, with nothing for me to run by hand. This is what went right and what didn't.</p>
+
+  <h2>The problem</h2>
+  <p>The Fire TV remote only sends the TV volume, power and input. The arrows, OK and Back stay on the Fire TV. So to reach the TV settings I had to find the other remote. I wanted one remote, PlayStation included.</p>
+
+  <h2>A keyboard that doesn't exist</h2>
+  <p>Regular apps can't invent keys on an Android they don't own: that permission belongs to the system. But Android ships a tool, <code>uinput</code>, that creates a full virtual keyboard. To the system it's just another USB keyboard, and its keys really move focus. I made my TV app write those arrows when the Fire TV remote sends them over Bluetooth.</p>
+  <p>The catch: the keyboard wouldn't appear on its own at power‑on. I spent hours on messages like <em>"no domain transition"</em> until I understood that Android's boot refuses to launch a new service unless you tell it which security context to run under. One line in the service config fixed it. After that I checked that nothing depending on me was lost on reboot: switch off, switch on, and everything is back by itself in about 80 seconds.</p>
+
+  <h2>An app that opens the TV menu</h2>
+  <p>I built a Fire TV app, "Menú TV", with its own icon and cover, sitting in the app row next to HDMI 3. Opening it brings up the TV's menu. My first attempt sent the wrong key and only opened the input picker. The fix was to listen to the original remote: I had the TV log its infrared, pressed Home on the TV's remote and saw exactly which key it sends. The app sends that same one. I didn't guess: I copied what the original does.</p>
+  <p>Two details that cost me a while: the app did nothing because it lacked an internal permission the PlayStation app had, and the Fire TV home screen caches each app's icon the first time it sees it; if you change it, you have to reinstall the app.</p>
+
+  <h2>Keeping the Fire TV still</h2>
+  <p>While I used the remote on the TV or the PlayStation, the Fire TV in the background also received the arrows and moved on its own. I added an accessibility service on the Fire TV that, when those keys are meant for another device, keeps them and forwards them to the TV. I still need to see this fully working with the remote in my hand.</p>
+
+  <h2>Turning the TV off when the PlayStation turns off</h2>
+  <p>The rule I wanted most: if I turn the PlayStation off on HDMI 3, the TV must switch itself off, with no touch. I'd done it once and it broke, because when the console turns off the Fire TV takes the input over HDMI‑CEC about six seconds later, before my code could decide. I rewrote it to detect three things in a row: steady signal, then signal lost, then the port's 5 volts at zero for three seconds. Leaving the PlayStation with Home doesn't count, because there the console stays on. I tested it with simulated cases and then for real: I turned the console off and the TV went off in about four seconds.</p>
+  <p>One more fix: if the TV went to sleep on HDMI 3, it woke up passing through HDMI 3 and switched the PlayStation on when I didn't want it. Now, right before sleeping, I leave it on HDMI 1, the Fire TV. When it wakes, it goes straight there.</p>
+
+  <h2>A PC as a work bridge</h2>
+  <p>The TV's WiFi is weak, so I worked with a PC wired directly to the TV, sharing its internet, with a tunnel to reach it remotely. Since I don't want that PC dedicated to this, I gave it two desktop shortcuts: "Activate" and "Deactivate". Deactivated, the network cable is a normal cable again. The TV and the Fire TV work without the PC; I only use it to work on them.</p>
+
+  <h2>What I checked and fixed</h2>
+  <ul>
+    <li>A failure audit found that my virtual keyboard could freeze the volume if nobody was reading its channel. It now writes from a separate thread and fails instantly instead of waiting.</li>
+    <li>Two real boots of the whole system, touching nothing by hand, to confirm each piece comes back on its own.</li>
+    <li>I removed several test tools from the TV that don't belong on a finished device, and kept passwords out of the code.</li>
+  </ul>
+
+  <h2>What is still open</h2>
+  <ul>
+    <li>If I leave the PlayStation with Home while it's still on, the TV's HDMI receiver jams and the Fire TV loses its picture until I turn the console off. I tried switching inputs and rebooting; neither fixes it. I have to solve this before calling it done.</li>
+    <li>Sometimes, after turning the console off, the TV turned on and off again. I don't know why yet.</li>
+    <li>The volume app's icon on the Fire TV is still the green robot: changing it means reinstalling it and re‑pairing the two halves.</li>
+  </ul>
+
+  <h2>What stayed with me</h2>
+  <p>When something won't let you control it, look at what the original does. Listening to the TV's own remote saved me from guessing key by key. And anything you haven't tested by rebooting everything isn't finished: almost every mistake I made today came from something I'd done by hand that the device didn't repeat by itself.</p>
+  <hr>
+  <p class="foot">Made in Panama.</p>
+</main>
+</div>
+<script src="../assets/fx.js"></script>
+</body></html>
