@@ -58,7 +58,7 @@
     'html.venom .btns .btn.main{transform:none!important;background:#07090b!important;border-color:#07090b!important;box-shadow:none!important;color:transparent!important}' +
     '.vn-cv,.vn-tx,.vn-cur,.vn-luz{position:absolute;pointer-events:none;max-width:none}.vn-luz{z-index:0;border-radius:50%;background:radial-gradient(closest-side,rgba(126,214,204,.34),rgba(111,210,200,.12) 55%,transparent);opacity:.35}' +
     '.vn-cv{z-index:3}.vn-tx{z-index:4;text-align:center;white-space:nowrap;color:#f2f6f7;text-shadow:0 1px 2px #000}' +
-    '.vn-cur{left:0;top:0;width:32px;height:32px;z-index:2;opacity:0;background:url(' + aq + 'venom-cursor-2x.png) 0 0/32px 32px no-repeat;transform-origin:8.2px 12.6px}html.venom .btns .btn:not(.main){z-index:1;position:relative}';
+    '.vn-cur{left:0;top:0;width:32px;height:32px;z-index:2;opacity:0;transform-origin:8.2px 12.6px}html.venom .btns .btn:not(.main){z-index:1;position:relative}';
 
   function venom(b) {
     var cv = document.createElement('canvas'), gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
@@ -76,12 +76,33 @@
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (a) { gl.texParameteri(gl.TEXTURE_2D, a[0], a[1]); });
     gl.clearColor(0, 0, 0, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    function pon(c) { var e = document.createElement(c === 'vn-cv' ? 'canvas' : 'span'); e.className = c; e.setAttribute('aria-hidden', 'true'); return e; }
+    function pon(c) { var e = document.createElement(c === 'vn-cur' ? 'canvas' : 'span'); e.className = c; e.setAttribute('aria-hidden', 'true'); return e; }
     var luz = pon('vn-luz'), cur = pon('vn-cur'), tx = pon('vn-tx'), pd = b.parentNode; cv.className = 'vn-cv'; cv.setAttribute('aria-hidden', 'true');
     pd.insertBefore(luz, pd.firstChild); pd.appendChild(cur); pd.appendChild(cv); pd.appendChild(tx);
 
     var W, H, ox, oy, cx, cy, ha, hb, re, LP, gw, gh, gx0, gy0, gW, gH, HT, by, esc, listo = false, vis = true, raf = 0, t0 = 0, acum = 0, tk = 0;
-    var PX = -9999, PY = -9999, mr = { x: -999, y: -999 }, m = { x: -999, y: -999 }, J = { x: 0, y: 0, vx: 0, vy: 0 }, aM = { x: 0, y: 0 }, preso = false, fza = 0, ang = 0, quieta = 0, arr = 0, hin = 0, ac = 0, vuel = 0, prox = 0, prim = 0;
+    var PX = -9999, PY = -9999, mr = { x: -999, y: -999 }, m = { x: -999, y: -999 }, J = { x: 0, y: 0, vx: 0, vy: 0 }, aM = { x: 0, y: 0 }, preso = false, fza = 0, ang = 0, quieta = 0, arr = 0, hin = 0, ac = 0, vuel = 0, prox = 0, prim = 0, lazo = 0, emp = 0, empA = -1;
+
+    /* ---- la primera vez se le pasa: el negro entra por donde lo tocó, corre en venitas y lo empapa entero ---- */
+    cur.width = cur.height = 64; var c2 = cur.getContext('2d', { willReadFrequently: true }), base = null, lleg = null, piso = null, img = new Image();
+    function ruido(x, y) { var i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); function h(a, c) { var v = Math.sin(a * 127.1 + c * 311.7) * 43758.5453; return v - Math.floor(v); } return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - g) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * g; }
+    img.onload = function () {
+      c2.drawImage(img, 0, 0, 64, 64); base = c2.getImageData(0, 0, 64, 64); lleg = new Float32Array(4096); piso = new Float32Array(4096); var x, y, i, j, q, d, a = base.data;
+      function hay(x, y) { return x >= 0 && y >= 0 && x < 64 && y < 64 && a[(y * 64 + x) * 4 + 3] > 150; }
+      for (y = 0; y < 64; y++) for (x = 0; x < 64; x++) {
+        q = y * 64 + x; d = 9; for (j = -4; j <= 4; j++) for (i = -4; i <= 4; i++) if (hay(x + i, y + j)) d = Math.min(d, Math.hypot(i, j)); lleg[q] = 9; if (d > 2.4) continue;
+        var v1 = 1 - Math.abs(ruido(x * .17, y * .17) * 2 - 1), v2 = 1 - Math.abs(ruido(x * .34 + 7, y * .34) * 2 - 1); lleg[q] = Math.hypot(x - 15, y - 17) / 38 * .62 + (1 - Math.pow(Math.max(v1, v2 * .92), 3)) * .36;
+        /* filo mojado: brilla arriba a la izquierda, por donde entra la luz */
+        var n = (hay(x - 3, y - 3) ? 0 : 1) - (hay(x + 3, y + 3) ? 0 : .55); piso[q] = Math.max(0, n) * (d < 1.5 ? 1 : .45) + (hay(x + 3, y) ? 0 : .18);
+      }
+      empA = -1;
+    };
+    img.src = aq + 'venom-cursor-2x.png';
+    function empapa() {
+      if (!base || Math.abs(emp - empA) < .004) return; empA = emp; var o = c2.createImageData(64, 64), a = base.data, d = o.data, q, k, w = emp * 1.12;
+      for (q = 0; q < 4096; q++) { var i = q * 4, z = Math.max(0, Math.min(1, (w - lleg[q]) / .07)), fr = z * (1 - Math.min(1, Math.max(0, (w - lleg[q] - .05) / .12))), l = .10 + piso[q] * .72 + fr * .30; for (k = 0; k < 3; k++) d[i + k] = a[i + k] * (1 - z) + [105, 150, 156][k] * l * z; d[i + 3] = a[i + 3] * (1 - z) + 255 * z; }
+      c2.putImageData(o, 0, 0);
+    }
 
     /* ---- borde del botón, medido por su largo ---- */
     function borde(a) {
@@ -106,6 +127,7 @@
       T.push(o);
     }
     T.sort(function (p, q) { return Math.abs(p.of) - Math.abs(q.of); });
+    T[0].w = 1.2; T[0].suel = false; T[0].max = 300;      // el primero es el que trae la carga
     /* pelos del borde: siempre hay unos pocos dormidos; se erizan donde está el cursor */
     var PE = []; for (i = 0; i < 260; i++) PE.push({ u: az(), l: 4 + 15 * az() * az() * az() + 5 * az(), w: az() < .2 ? .34 + .3 * az() : .13 + .15 * az(), c: (az() - .5) * 1.5, f: az() * 6.283, v: 0, g: .6 + az() * .8, ix: 0, iy: 0 });
     /* hilitos que cruzan de un tendón a otro */
@@ -136,7 +158,7 @@
         o = T[i]; p = o.P;
         if (o.e === 0) {
           /* el primero sale a buscar; cuando toca, los demás se lanzan uno tras otro */
-          if (o.esp > 0) o.esp--; else if (quiere && lej < o.max - 25 && (n ? i <= n * 1.6 + 2 && az() < .11 : i === 0 && prim > 16)) { o.e = 1; o.t = 0; o.a = ac + o.of; o.dur = (n ? 15 + 13 * az() : 34) + lej * .10; o.bow = (az() < .5 ? -1 : 1) * (.35 + az() * .65); r = borde(o.a); for (k = 0; k <= SG; k++) { p[k].x = r[0]; p[k].y = r[1]; p[k].vx = p[k].vy = 0; } o.tx = r[0]; o.ty = r[1]; }
+          if (o.esp > 0) o.esp--; else if (quiere && lej < o.max - 25 && (n ? lazo > .42 && i <= n * 1.6 + 2 && az() < .11 : i === 0 && prim > 16)) { o.e = 1; o.t = 0; o.a = ac + o.of; o.dur = (n ? 15 + 13 * az() : 34) + lej * .10; o.bow = (az() < .5 ? -1 : 1) * (.35 + az() * .65); r = borde(o.a); for (k = 0; k <= SG; k++) { p[k].x = r[0]; p[k].y = r[1]; p[k].vx = p[k].vy = 0; } o.tx = r[0]; o.ty = r[1]; }
           continue;
         }
         if (o.e < 3) { d = dif(ac + o.of * (1 - .35 * fza), o.a); if (Math.abs(d) > 78 && o.e === 2) { suelta(o); } else o.a += d * o.lag * .55; }      /* la raíz resbala por el borde siguiendo al cursor */
@@ -168,12 +190,13 @@
       }
       n = 0; var gr = 0; for (i = 0; i < N; i++) if (T[i].e === 2) { n++; gr += T[i].w; }
       fza += (Math.min(1, gr / 9) - fza) * .08; if (!n && fza < .004) fza = 0; hin += ((prox * .35 + fza * .75) - hin) * .10;
-      vuel += ((n > 3 ? Math.min(1, n / 15) : 0) - vuel) * (n > 3 ? .018 : .16);
+      lazo = n ? Math.min(1, lazo + .0068) : Math.max(0, lazo - .05); q = Math.max(0, Math.min(1, (lazo - .12) / .62)); q = q * q * (3 - 2 * q); emp += (q - emp) * (n ? .12 : .06); if (emp < .003) emp = 0;
+      vuel += ((n > 3 && lazo > .7 ? Math.min(1, n / 15) : 0) - vuel) * (n > 3 ? .018 : .16);
       /* el jalón: la mano siempre manda (se mueve 1 a 1); encima, el haz tira del cursor hacia su raíz, y más si te quedas quieto */
       arr += ((quieta > 20 && fza > .5 ? 1 : 0) - arr) * (quieta > 20 ? .010 : .06);
       r = borde(ac); var jx = r[0] + r[2] * 16 - 4.2 - mr.x, jy = r[1] + r[3] * 16 - 8.6 - mr.y; d = Math.hypot(jx, jy) || 1; q = n ? Math.min(d, Math.min(d * .22, 30) * fza + Math.min(d, 74) * .62 * arr * (1 + .10 * Math.sin(tk * .11))) : 0;
       k = n ? .075 : .20; J.vx = (J.vx + (jx / d * q - J.x) * k) * .74; J.vy = (J.vy + (jy / d * q - J.y) * k) * .74; J.x += J.vx; J.y += J.vy;
-      var suelto = !n && Math.hypot(J.x, J.y) < 1.2 && Math.abs(ang) < .05; if (n) preso = true; else if (suelto) preso = false;
+      var suelto = !n && Math.hypot(J.x, J.y) < 1.2 && Math.abs(ang) < .05 && emp < .05; if (n) preso = true; else if (suelto) preso = false;
       if (!preso) J.x = J.y = J.vx = J.vy = ang = 0; m.x = mr.x + J.x; m.y = mr.y + J.y;
       /* la flecha apunta al botón, tirada por el haz */
       var an = Math.atan2(r[1] - (m.y + 8.6), r[0] - (m.x + 4.2)) - Math.atan2(-8.6, -4.2); an = Math.atan2(Math.sin(an), Math.cos(an)); ang += Math.atan2(Math.sin(an * Math.min(1, fza * 1.15) - ang), Math.cos(an * Math.min(1, fza * 1.15) - ang)) * (n ? .085 : .22);
@@ -200,6 +223,7 @@
             var u = j / 3, u2 = u * u, u3 = u2 * u, s = (k + u) / SG;
             x = .5 * (2 * B.x + (D.x - A.x) * u + (2 * A.x - 5 * B.x + 4 * D.x - E.x) * u2 + (3 * B.x - A.x - 3 * D.x + E.x) * u3); y = .5 * (2 * B.y + (D.y - A.y) * u + (2 * A.y - 5 * B.y + 4 * D.y - E.y) * u2 + (3 * B.y - A.y - 3 * D.y + E.y) * u3);
             var w = o.w * es * (1 + 2.1 * Math.exp(-s * Math.max(ds, 20) / 6.5) + (o.e === 2 ? .55 * Math.exp(-(1 - s) * ds / 7) : 0)) * (1 + .16 * Math.sin(s * 9 + o.f) + .10 * Math.sin(s * 23 + o.f * 2)); if (o.e !== 2) w *= 1 - .72 * s;
+            else if (o.w > .5) { var ca = (i === 0 ? 1.9 * Math.min(1, lazo * 8) * (1 - .8 * Math.max(0, (lazo - .6) / .4)) : .42), pl = 0, v; for (v = 0; v < 3; v++) { var pz = s - ((tk * .0105 + v / 3 + o.f) % 1.0); pl += Math.exp(-pz * pz * ds * ds / 46); } w *= 1 + ca * pl; }      /* el negro baja en bultos hacia el cursor */
             pt(x, y, (D.x - A.x) + (E.x - B.x - D.x + A.x) * u, (D.y - A.y) + (E.y - B.y - D.y + A.y) * u, Math.max(.16, w), 1, o.id + s * ds * .11, k || j);
           }
         }
@@ -224,7 +248,7 @@
       if (lineal) gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gw, gh, 0, gl.LUMINANCE, gl.FLOAT, HT); else { for (q = 0; q < HT.length; q++) by[q] = Math.min(255, HT[q] * 12.75); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gw, gh, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, by); }
     }
     function dibuja(t) {
-      cintas(t); piel(); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
+      cintas(t); piel(); empapa(); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(pp); gl.uniform2f(uW2, W, H); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, vt.subarray(0, nv * 8), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix.subarray(0, ni), gl.DYNAMIC_DRAW);
       gl.enableVertexAttribArray(pA); gl.vertexAttribPointer(pA, 2, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(pB); gl.vertexAttribPointer(pB, 4, gl.FLOAT, false, 32, 8); gl.enableVertexAttribArray(pT); gl.vertexAttribPointer(pT, 2, gl.FLOAT, false, 32, 24);
       gl.uniform1f(uS, 1); gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0); gl.uniform1f(uS, 0); gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0);
@@ -241,7 +265,7 @@
       if (vivo()) raf = requestAnimationFrame(paso); else t0 = 0;
     }
     function despierta() { if (!raf && vis && listo) raf = requestAnimationFrame(paso); }
-    function deja() { PX = PY = -9999; for (var i = 0; i < N; i++) if (T[i].e === 1 || T[i].e === 2) suelta(T[i]); preso = false; J.x = J.y = 0; R0.classList.remove('vn-preso'); cur.style.opacity = 0; despierta(); }
+    function deja() { PX = PY = -9999; for (var i = 0; i < N; i++) if (T[i].e === 1 || T[i].e === 2) suelta(T[i]); preso = false; J.x = J.y = lazo = emp = 0; R0.classList.remove('vn-preso'); cur.style.opacity = 0; despierta(); }
     addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' || !listo) return; PX = e.clientX; PY = e.clientY; if (raf) return; var r = b.getBoundingClientRect(); if (Math.hypot(Math.max(r.left - PX, 0, PX - r.right), Math.max(r.top - PY, 0, PY - r.bottom)) < 250) { aM.x = PX - cv.getBoundingClientRect().left; aM.y = PY - cv.getBoundingClientRect().top; despierta(); } }, { passive: true });
     document.addEventListener('mouseleave', deja); addEventListener('blur', deja); ['pointercancel', 'dragstart', 'contextmenu'].forEach(function (k) { addEventListener(k, deja); }); addEventListener('scroll', despierta, { passive: true });
     /* si lo tiene pegado al botón, el clic vale para el botón */
