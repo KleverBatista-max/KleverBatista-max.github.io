@@ -206,4 +206,11 @@
     })(i);
     setTimeout(function () { root.classList.remove('party'); }, 4200);
   });
+
+  /* ---------- secreto: botón simbionte. ?venom=1 lo enciende en este navegador, ?venom=0 lo apaga ---------- */
+  var VENOM = false;      /* true: encendido para todos */
+  try {
+    var qv = /[?&]venom=([01])/.exec(location.search); if (qv) localStorage.setItem('jk-venom', qv[1]);
+    var ev = localStorage.getItem('jk-venom'); if (ev ? ev === '1' : VENOM) { var sv = doc.createElement('script'); sv.src = 'assets/venom.js?v=1'; if (doc.querySelector('#inicio .btn.main')) doc.body.appendChild(sv); }
+  } catch (x) { /* sin almacenamiento: queda apagado */ }
 })();
