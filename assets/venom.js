@@ -1,4 +1,4 @@
-/* JK · venom: el botón «Contactar» es un simbionte. Apagado por defecto; lo enciende fx.js con ?venom=1 y lo apaga con ?venom=0.
+/* JK · venom: el botón «Contactar» es un simbionte. Lo enciende y apaga fx.js (VENOM, o ?venom=1 y ?venom=0 por navegador).
    Botón negro mojado; el borde que mira al cursor se hincha y se eriza; sale un tendón, luego otros, lo agarran, se trenzan en un haz
    tenso (se juntan y se separan dejando huecos), le dan vueltas, lo giran hacia el botón y lo jalan. Sin librerías. Solo con ratón. */
 (function () {
