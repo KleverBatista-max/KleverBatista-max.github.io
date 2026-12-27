@@ -28,24 +28,18 @@ main[lang=en] { display: none; }
 .flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: var(--accent); mix-blend-mode: difference; animation: flash .55s ease-out forwards; }
 @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
 
-/* cursor propio */
-.has-cur, .has-cur a, .has-cur button { cursor: none; }
-.cur-dot, .cur-ring { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; }
-.cur-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--accent); }
-.cur-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
-.cur-ring::before { content: ""; position: absolute; inset: 0; border: 1.5px solid var(--ink); border-radius: 50%; mix-blend-mode: difference; transition: transform .3s cubic-bezier(.2,.7,.2,1), background .3s, border-color .3s; }
-.cur-ring.big::before { transform: scale(1.9); background: rgb(111 208 200 / .14); border-color: var(--accent); }
-.cur-ring.lbl::before { transform: scale(2.6); background: var(--accent); }
-.cur-ring.down::before { transform: scale(.7); }
-.cur-ring span { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: #0b1215; white-space: nowrap; opacity: 0; transition: opacity .2s; }
-.cur-ring.lbl span { opacity: 1; }
-.cur-out .cur-dot, .cur-out .cur-ring { opacity: 0; }
+/* líneas de luz de fondo (lineas.js): detrás de todo y más suaves del lado del texto */
+.lineas-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: .62; -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / .28), #000 62%); mask-image: linear-gradient(90deg, rgb(0 0 0 / .28), #000 62%); }
+@media (max-width: 720px) { .lineas-cv { opacity: .3; -webkit-mask-image: none; mask-image: none; } }
 
-/* botón vivo: el lienzo de los hilos va detrás del botón y no recibe toques */
+/* hongo negro que se come el botón (hongo.js): capa encima, el botón no cambia */
 .btns { position: relative; }
-.btns .btn { z-index: 1; }
-.hilos { position: absolute; z-index: 0; pointer-events: none; }
 .btns .btn { border-radius: 999px; }
+.hongo-cv, .hongo-tx { position: absolute; pointer-events: none; max-width: none; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.hongo-cv { z-index: 2; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .42)); }
+.hongo-agarra, .hongo-agarra * { cursor: none !important; }
+.hongo-lupa { position: fixed; left: 0; top: 0; z-index: 1; width: 36px; height: 36px; border-radius: 50%; pointer-events: none; opacity: 0; -webkit-backdrop-filter: blur(3px) brightness(.8); backdrop-filter: blur(3px) brightness(.8); }
+.hongo-tx { z-index: 3; text-align: center; white-space: nowrap; color: #f4f7f8; font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 0 5px #000, 0 0 2px #000; opacity: 0; }
 
 /* sello JK (intro, clics, lluvia) */
 .intro-seal, .stamp, .rain { position: absolute; width: 140px; height: 140px; pointer-events: none; }
@@ -78,7 +72,7 @@ main[lang=en] { display: none; }
 @keyframes shake { 10%, 90% { transform: translate(-2px, 1px); } 20%, 80% { transform: translate(5px, -3px); } 30%, 50%, 70% { transform: translate(-9px, 4px); } 40%, 60% { transform: translate(9px, -4px); } }
 .intro-on { overflow: hidden; }
 
-@media (prefers-reduced-motion: reduce) { .grain, .cur-dot, .cur-ring, .intro, .stamp, .rain, .flash { display: none !important; } .lang.flip { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .grain, .intro, .stamp, .rain, .flash { display: none !important; } .lang.flip { animation: none; } }
 
 /* versión suave del secreto «jk» (para quien tiene «reducir movimiento»): sellos que bajan despacio, sin destello */
 .rain-calm { position: fixed; top: -160px; z-index: 55; margin-left: -70px; width: 140px; height: 140px; pointer-events: none; transform: scale(var(--z)); animation: raincalm var(--d) ease-in forwards; }

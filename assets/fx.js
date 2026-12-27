@@ -153,24 +153,8 @@
     requestAnimationFrame(loop);
   })();
 
-  /* ---------- cursor propio, imanes, inclinación y foco de luz (solo con mouse) ---------- */
+  /* ---------- imanes, inclinación y foco de luz (solo con mouse) ---------- */
   if (fine) {
-    var dot = doc.createElement('div'), cr = doc.createElement('div'); dot.className = 'cur-dot'; cr.className = 'cur-ring';
-    cr.innerHTML = '<span></span>'; doc.body.appendChild(dot); doc.body.appendChild(cr); root.classList.add('has-cur');
-    var cx = innerWidth / 2, cy = innerHeight / 2, rx = cx, ry = cy;
-    addEventListener('pointermove', function (e) { cx = e.clientX; cy = e.clientY; dot.style.transform = 'translate(' + cx + 'px,' + cy + 'px)'; }, { passive: true });
-    (function cl() { rx += (cx - rx) * .16; ry += (cy - ry) * .16; cr.style.transform = 'translate(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px)'; requestAnimationFrame(cl); })();
-    doc.addEventListener('pointerover', function (e) {
-      var a = e.target.closest && e.target.closest('a, button, .item, .tilt');
-      cr.classList.toggle('big', !!a);
-      var it = e.target.closest && e.target.closest('.big .item');
-      cr.classList.toggle('lbl', !!it); cr.firstChild.textContent = it ? (lang === 'en' ? 'read →' : 'leer →') : '';
-    });
-    addEventListener('pointerdown', function () { cr.classList.add('down'); });
-    addEventListener('pointerup', function () { cr.classList.remove('down'); });
-    doc.addEventListener('mouseleave', function () { root.classList.add('cur-out'); });
-    doc.addEventListener('mouseenter', function () { root.classList.remove('cur-out'); });
-
     $$('.mag, .brand, .lang').forEach(function (el) {
       el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(); el.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * .35).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * .45).toFixed(1) + 'px)'; });
       el.addEventListener('pointerleave', function () { el.style.transform = ''; });
@@ -183,62 +167,6 @@
       p.addEventListener('pointermove', function (e) { var r = p.getBoundingClientRect(); p.style.setProperty('--mx', (e.clientX - r.left) + 'px'); p.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
     });
   }
-
-  /* ---------- botón vivo: hilos de tinta que se estiran hacia el puntero o el dedo (26 dic 2026) ---------- */
-  $$('.btn.vivo').forEach(function (b) {
-    var M = 150, N = 11, cv = doc.createElement('canvas'), c = cv.getContext('2d');
-    cv.className = 'hilos'; cv.setAttribute('aria-hidden', 'true'); b.parentNode.insertBefore(cv, b);
-    var W = 0, H = 0, bw = 0, bh = 0, on = false, vis = true, raf = 0, fuerza = 0, mx = 0, my = 0, ox = 0, oy = 0, color = '';
-    var hs = []; for (var i = 0; i < N; i++) hs.push({ u: (i + .5) / N - .5, f: Math.random() * 6.28, v: .7 + Math.random() * .9, l: .72 + Math.random() * .28, x: 0, y: 0 });
-    function medir() {
-      bw = b.offsetWidth; bh = b.offsetHeight; W = bw + M * 2; H = bh + M * 2;
-      var d = Math.min(2, window.devicePixelRatio || 1);
-      cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-      cv.style.left = (b.offsetLeft - M) + 'px'; cv.style.top = (b.offsetTop - M) + 'px';
-      c.setTransform(d, 0, 0, d, 0, 0); color = getComputedStyle(b).getPropertyValue('--accent').trim() || '#6fd0c8';
-    }
-    function pintar(t) {
-      raf = 0; if (!vis) return;
-      fuerza += ((on ? 1 : 0) - fuerza) * .13; ox += (mx - ox) * .22; oy += (my - oy) * .22;
-      c.clearRect(0, 0, W, H);
-      if (!on && fuerza < .01) { fuerza = 0; hs.forEach(function (h) { h.x = h.y = 0; }); return; }
-      var X = M + bw / 2, Y = M + bh / 2, dx = ox - X, dy = oy - Y, D = Math.hypot(dx, dy) || 1;
-      /* punto del borde por donde sale la tinta */
-      var k = Math.min(bw / 2 / Math.max(1, Math.abs(dx)), bh / 2 / Math.max(1, Math.abs(dy)), 1), ex = X + dx * k, ey = Y + dy * k;
-      var lado = bw * Math.abs(dy) > bh * Math.abs(dx), largo = (lado ? bw : bh) * .62;
-      c.fillStyle = color;
-      hs.forEach(function (h) {
-        var ax = lado ? Math.max(M + 14, Math.min(M + bw - 14, ex + h.u * largo)) : ex;
-        var ay = lado ? ey : Math.max(M + 10, Math.min(M + bh - 10, ey + h.u * largo));
-        var o = Math.sin(t / 260 * h.v + h.f), al = fuerza * h.l * (1 - Math.abs(h.u) * .55);
-        var qx = ax + (ox - ax) * al + (-dy / D) * o * 7, qy = ay + (oy - ay) * al + (dx / D) * o * 7;
-        if (!h.x) { h.x = ax; h.y = ay; }
-        h.x += (qx - h.x) * .3; h.y += (qy - h.y) * .3;
-        var L = Math.hypot(h.x - ax, h.y - ay); if (L < 2) return;
-        var nx = -(h.y - ay) / L, ny = (h.x - ax) / L, g = 5.5 * fuerza, p = 1.1, cur = o * Math.min(16, L * .2);
-        var px = (ax + h.x) / 2 + nx * cur, py = (ay + h.y) / 2 + ny * cur;
-        c.beginPath(); c.moveTo(ax + nx * g, ay + ny * g);
-        c.quadraticCurveTo(px + nx * p, py + ny * p, h.x + nx * p, h.y + ny * p);
-        c.lineTo(h.x - nx * p, h.y - ny * p);
-        c.quadraticCurveTo(px - nx * p, py - ny * p, ax - nx * g, ay - ny * g); c.closePath(); c.fill();
-        c.beginPath(); c.arc(h.x, h.y, 2, 0, 6.29); c.fill();
-      });
-      raf = requestAnimationFrame(pintar);
-    }
-    function ir(e) {
-      var r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
-      var fx = Math.max(M - mx, 0, mx - M - bw), fy = Math.max(M - my, 0, my - M - bh);
-      on = Math.hypot(fx, fy) < M - 14; if (on && !fuerza) { ox = M + bw / 2; oy = M + bh / 2; }
-      if (on && !raf) raf = requestAnimationFrame(pintar);
-    }
-    function soltar() { on = false; }
-    medir(); addEventListener('resize', medir); if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(medir);
-    if (lb) lb.addEventListener('click', function () { setTimeout(medir, 0); });
-    addEventListener('pointermove', ir, { passive: true }); addEventListener('pointerdown', ir, { passive: true });
-    addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') soltar(); }, { passive: true });
-    addEventListener('pointercancel', soltar, { passive: true }); doc.addEventListener('mouseleave', soltar);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis && on && !raf) raf = requestAnimationFrame(pintar); }).observe(b);
-  });
 
   /* ---------- clic donde sea: sello JK ---------- */
   var stamps = [];
