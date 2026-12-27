@@ -40,13 +40,13 @@
 
   var VP = 'attribute vec2 a;attribute vec4 b;attribute vec2 t;uniform vec2 W;uniform float S;varying vec4 v;varying vec2 g;void main(){v=b;g=t;vec2 q=a+S*(vec2(-t.y,t.x)*b.x*2.6+vec2(1.3,2.1));gl_Position=vec4(q.x/W.x*2.-1.,1.-q.y/W.y*2.,0.,1.);}';
   /* v.x a lo ancho, v.y medio ancho en px, v.z opacidad, v.w posición raíz->punta; g = tangente. Brillo tipo cabello. */
-  var FP = 'precision highp float;uniform float S;varying vec4 v;varying vec2 g;void main(){if(S>.5){float o=1.-abs(v.x);gl_FragColor=vec4(0.,0.,0.,o*o*.42*v.z*min(1.,v.y*1.2));return;}float w=v.y+.7;float e=abs(v.x)*w;float a=(1.-smoothstep(v.y-.45,v.y+.55,e))*v.z*min(1.,v.y*2.2+.35);' +
+  var FP = 'precision highp float;uniform float S;varying vec4 v;varying vec2 g;void main(){if(S>.5){float o=1.-abs(v.x);gl_FragColor=vec4(0.,0.,0.,o*o*.42*v.z*min(1.,v.y*1.2));return;}float w=v.y+.7;float e=abs(v.x)*w;float a=(1.-smoothstep(v.y-.45,v.y+.55,e))*min(v.z,1.)*min(1.,v.y*2.6+.62);' +
     'if(a<.004)discard;vec2 t=normalize(g);float x=clamp(v.x*w/max(v.y,.3),-1.,1.);vec3 n=normalize(vec3(-t.y*x,t.x*x,sqrt(max(1.-x*x,.02))));' +
     'vec3 L=normalize(vec3(-.45,-.75,.80));vec3 H=normalize(L+vec3(0.,0.,1.));float th=dot(vec3(t,0.),H);float k=pow(max(1.-th*th,0.),34.);' +
-    'float d=max(dot(n,H),0.);float gl=.5+.5*sin(v.w*3.1+sin(v.w*1.27)*2.);gl*=.5+.5*sin(v.w*7.7+1.);float an=smoothstep(.28,1.05,v.y);' +
+    'float d=max(dot(n,H),0.);float gl=.5+.5*sin(v.w*3.1+sin(v.w*1.27)*2.);gl*=.5+.5*sin(v.w*7.7+1.);float an=smoothstep(.28,1.05,v.y)*clamp(2.-v.z,0.,1.);' +
     'vec3 H2=normalize(vec3(.70,.35,.62)+vec3(0.,0.,1.));float d2=max(dot(n,H2),0.);' +
-    'float s=mix(.03,pow(d,30.)*(.25+1.9*gl*gl),an)+k*d*.10*an;float bo=pow(1.-n.z,2.2)*(.35+.65*an);' +
-    'vec3 c=vec3(.007,.008,.011)+vec3(.86,.94,1.)*s+vec3(.30,.55,.60)*pow(d2,18.)*.22*an+vec3(.16,.33,.37)*bo*.55;gl_FragColor=vec4(c*a,a);}';
+    'float s=mix(.03,pow(d,30.)*(.25+1.9*gl*gl),an)+k*d*.10*an;float bo=pow(1.-n.z,2.2)*(.04+.96*an);' +
+    'vec3 c=vec3(.0055,.0060,.0080)+vec3(.86,.94,1.)*s+vec3(.30,.55,.60)*pow(d2,18.)*.22*an+vec3(.16,.33,.37)*bo*.55;gl_FragColor=vec4(c*a,a);}';
 
 
   var az = Math.random;
@@ -81,7 +81,7 @@
     pd.insertBefore(luz, pd.firstChild); pd.appendChild(cur); pd.appendChild(cv); pd.appendChild(tx);
 
     var W, H, ox, oy, cx, cy, ha, hb, re, LP, gw, gh, gx0, gy0, gW, gH, HT, by, esc, listo = false, vis = true, raf = 0, t0 = 0, acum = 0, tk = 0;
-    var PX = -9999, PY = -9999, mr = { x: -999, y: -999 }, m = { x: -999, y: -999 }, J = { x: 0, y: 0, vx: 0, vy: 0 }, aM = { x: 0, y: 0 }, preso = false, fza = 0, ang = 0, quieta = 0, arr = 0, hin = 0, ac = 0, vuel = 0, prox = 0, prim = 0, lazo = 0, emp = 0, empA = -1;
+    var PX = -9999, PY = -9999, mr = { x: -999, y: -999 }, m = { x: -999, y: -999 }, J = { x: 0, y: 0, vx: 0, vy: 0 }, aM = { x: 0, y: 0 }, preso = false, fza = 0, ang = 0, quieta = 0, arr = 0, hin = 0, ac = 0, vuel = 0, prox = 0, prim = 0, lazo = 0, angF = 0, bulto = 0, flujo = 1, emp = 0, empA = -1;
 
     /* ---- la primera vez se le pasa: el negro entra por donde lo tocó, corre en venitas y lo empapa entero ---- */
     cur.width = cur.height = 64; var c2 = cur.getContext('2d', { willReadFrequently: true }), base = null, lleg = null, piso = null, img = new Image();
@@ -162,7 +162,7 @@
           continue;
         }
         if (o.e < 3) { d = dif(ac + o.of * (1 - .35 * fza), o.a); if (Math.abs(d) > 78 && o.e === 2) { suelta(o); } else o.a += d * o.lag * .55; }      /* la raíz resbala por el borde siguiendo al cursor */
-        r = borde(o.a); var rx = r[0] - r[2] * 3, ry = r[1] - r[3] * 3, g = enCursor(o.gx, o.gy), dx, dy, ds;
+        r = borde(o.a); var rb = bulto * Math.exp(-Math.pow(dif(o.a, ac), 2) / 380) - 4, rx = r[0] + r[2] * rb, ry = r[1] + r[3] * rb, g = enCursor(o.gx, o.gy), dx, dy, ds;
         if (o.e === 1) {
           o.t += 1 / o.dur; var e = o.t < 1 ? 1 - Math.pow(1 - o.t, 2.4) : 1, bu = Math.sin(o.t * 3.1416) * Math.hypot(g[0] - rx, g[1] - ry) * .30 * o.bow, l = Math.hypot(g[0] - rx, g[1] - ry) || 1;
           o.tx = rx + (g[0] - rx) * e - (g[1] - ry) / l * bu; o.ty = ry + (g[1] - ry) * e + (g[0] - rx) / l * bu;
@@ -191,29 +191,30 @@
       n = 0; var gr = 0; for (i = 0; i < N; i++) if (T[i].e === 2) { n++; gr += T[i].w; }
       fza += (Math.min(1, gr / 9) - fza) * .08; if (!n && fza < .004) fza = 0; hin += ((prox * .35 + fza * .75) - hin) * .10;
       lazo = n ? Math.min(1, lazo + .0068) : Math.max(0, lazo - .05); q = Math.max(0, Math.min(1, (lazo - .12) / .62)); q = q * q * (3 - 2 * q); emp += (q - emp) * (n ? .12 : .06); if (emp < .003) emp = 0;
+      flujo += ((n && lazo >= 1 && quieta > 40 ? 0 : 1) - flujo) * .03; bulto = 8.5 * hin;
       vuel += ((n > 3 && lazo > .7 ? Math.min(1, n / 15) : 0) - vuel) * (n > 3 ? .018 : .16);
       /* el jalón: la mano siempre manda (se mueve 1 a 1); encima, el haz tira del cursor hacia su raíz, y más si te quedas quieto */
-      arr += ((quieta > 20 && fza > .5 ? 1 : 0) - arr) * (quieta > 20 ? .010 : .06);
-      r = borde(ac); var jx = r[0] + r[2] * 16 - 4.2 - mr.x, jy = r[1] + r[3] * 16 - 8.6 - mr.y; d = Math.hypot(jx, jy) || 1; q = n ? Math.min(d, Math.min(d * .22, 30) * fza + Math.min(d, 74) * .62 * arr * (1 + .10 * Math.sin(tk * .11))) : 0;
-      k = n ? .075 : .20; J.vx = (J.vx + (jx / d * q - J.x) * k) * .74; J.vy = (J.vy + (jy / d * q - J.y) * k) * .74; J.x += J.vx; J.y += J.vy;
+      arr = n && quieta > 16 && fza > .45 ? Math.min(1, arr + .0062) : Math.max(0, arr - (n ? Math.min(.05, mano * .006) : .05)); var ea = arr * arr * (3 - 2 * arr);
+      r = borde(ac); var jx = r[0] + r[2] * (11 + bulto) - 4.2 - mr.x, jy = r[1] + r[3] * (11 + bulto) - 8.6 - mr.y; d = Math.hypot(jx, jy) || 1; q = n ? Math.min(d * .22, 30) * fza * (1 - ea) + d * ea : 0;
+      k = n ? .075 : .20; J.vx = (J.vx + (jx / d * q - J.x) * k) * (.74 - .14 * ea); J.vy = (J.vy + (jy / d * q - J.y) * k) * (.74 - .14 * ea); J.x += J.vx; J.y += J.vy;
       var suelto = !n && Math.hypot(J.x, J.y) < 1.2 && Math.abs(ang) < .05 && emp < .05; if (n) preso = true; else if (suelto) preso = false;
       if (!preso) J.x = J.y = J.vx = J.vy = ang = 0; m.x = mr.x + J.x; m.y = mr.y + J.y;
       /* la flecha apunta al botón, tirada por el haz */
-      var an = Math.atan2(r[1] - (m.y + 8.6), r[0] - (m.x + 4.2)) - Math.atan2(-8.6, -4.2); an = Math.atan2(Math.sin(an), Math.cos(an)); ang += Math.atan2(Math.sin(an * Math.min(1, fza * 1.15) - ang), Math.cos(an * Math.min(1, fza * 1.15) - ang)) * (n ? .085 : .22);
+      var an = Math.atan2(r[1] - (m.y + 8.6), r[0] - (m.x + 4.2)) - Math.atan2(-8.6, -4.2); an = Math.atan2(Math.sin(an), Math.cos(an)); if (ea > .75) an = angF; else angF = an; ang += Math.atan2(Math.sin(an * Math.min(1, fza * 1.15) - ang), Math.cos(an * Math.min(1, fza * 1.15) - ang)) * (n ? .085 : .22);
     }
     function suelta(o) { o.e = 3; o.t = 0; var l = o.P[SG - 2]; o.vx = (l.x - o.tx) * .10 + (az() - .5) * 3; o.vy = (l.y - o.ty) * .10 + (az() - .5) * 3; }
 
     /* ---- cintas ---- */
     var MV = 26000, vt = new Float32Array(MV * 8), ix = new Uint16Array(MV * 3), nv = 0, ni = 0;
     function pt(x, y, gx, gy, w, a, p, sg) { if (nv + 2 > MV) return; var e = w + .7, o = nv * 8, l = Math.hypot(gx, gy) || 1; gx /= l; gy /= l; for (var s = -1; s <= 1; s += 2) { vt[o++] = x - gy * e * s; vt[o++] = y + gx * e * s; vt[o++] = s; vt[o++] = w; vt[o++] = a; vt[o++] = p; vt[o++] = gx; vt[o++] = gy; } if (sg) { ix[ni++] = nv - 2; ix[ni++] = nv - 1; ix[ni++] = nv; ix[ni++] = nv - 1; ix[ni++] = nv + 1; ix[ni++] = nv; } nv += 2; }
-    function pelo(x, y, nx, ny, l, c, w, a, id) { for (var j = 0; j <= 5; j++) { var s = j / 5, b = c * l * s * s * .5; pt(x + nx * l * s - ny * b, y + ny * l * s + nx * b, nx - ny * c * s, ny + nx * c * s, w * (1 - .82 * s) + .10 * Math.pow(1 - s, 4), a * (1 - .35 * s), id + s, j); } }
+    function pelo(x, y, nx, ny, l, c, w, a, id, co) { for (var j = 0; j <= 5; j++) { var s = j / 5, b = c * l * s * s * .5; pt(x + nx * l * s - ny * b, y + ny * l * s + nx * b, nx - ny * c * s, ny + nx * c * s, w * (1 - .80 * s) + (co || .45) * Math.pow(1 - s, co ? 5 : 7), co ? 2 - Math.min(1, s * 1.5) : a * (1 - .15 * s), id + s, j); } }
     function sitio(o, s) { var f = Math.max(0, Math.min(.9999, s)) * SG, k = f | 0, p = o.P[k], q = o.P[k + 1]; f -= k; return [p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f, q.x - p.x, q.y - p.y]; }
     function cintas(t) {
       nv = ni = 0; var i, j, k, o, r, q;
       for (i = 0; i < PE.length; i++) {      /* erizo del borde */
         o = PE[i]; var a = o.u * LP, d = dif(a, ac), ce = Math.exp(-d * d / 1500), me = Math.min(1, .10 + ce * (prox * .75 + fza * .5) * o.g); o.v += (me - o.v) * .09; if (o.v < .03) continue; r = borde(a + Math.sin(t * .0007 * o.g + o.f) * .5);
         var ix1 = m.x + 4 - r[0], iy1 = m.y + 8 - r[1], il = Math.hypot(ix1, iy1) || 1, li = ce * prox * .75, nx = r[2] + ix1 / il * li + -r[3] * o.c * .35, ny = r[3] + iy1 / il * li + r[2] * o.c * .35; il = Math.hypot(nx, ny) || 1;
-        pelo(r[0] - r[2] * 2.5, r[1] - r[3] * 2.5, nx / il, ny / il, (o.l * o.v + 2.5) * (1 + ce * prox * .5), o.c + Math.sin(t * .0016 * o.g + o.f) * .18, o.w * (.55 + .6 * o.v), Math.min(.95, .35 + o.v), i);
+        var hun = 3, rb = bulto * Math.exp(-d * d / 380) - hun; pelo(r[0] + r[2] * rb, r[1] + r[3] * rb, nx / il, ny / il, (o.l * o.v + 1.5) * (1 + ce * prox * .5) + hun, o.c + Math.sin(t * .0016 * o.g + o.f) * .18 * flujo, o.w * (.6 + .5 * o.v), 1, i, 1.05);
       }
       for (i = N - 1; i >= 0; i--) {
         o = T[i]; if (!o.e) continue; var P = o.P, x, y, ds = Math.hypot(P[SG].x - P[0].x, P[SG].y - P[0].y), es = o.e === 2 ? Math.min(1.12, Math.max(.86, Math.sqrt(150 / Math.max(50, ds)))) : 1;
@@ -223,11 +224,11 @@
             var u = j / 3, u2 = u * u, u3 = u2 * u, s = (k + u) / SG;
             x = .5 * (2 * B.x + (D.x - A.x) * u + (2 * A.x - 5 * B.x + 4 * D.x - E.x) * u2 + (3 * B.x - A.x - 3 * D.x + E.x) * u3); y = .5 * (2 * B.y + (D.y - A.y) * u + (2 * A.y - 5 * B.y + 4 * D.y - E.y) * u2 + (3 * B.y - A.y - 3 * D.y + E.y) * u3);
             var w = o.w * es * (1 + 2.1 * Math.exp(-s * Math.max(ds, 20) / 6.5) + (o.e === 2 ? .55 * Math.exp(-(1 - s) * ds / 7) : 0)) * (1 + .16 * Math.sin(s * 9 + o.f) + .10 * Math.sin(s * 23 + o.f * 2)); if (o.e !== 2) w *= 1 - .72 * s;
-            else if (o.w > .5) { var ca = (i === 0 ? 1.9 * Math.min(1, lazo * 8) * (1 - .8 * Math.max(0, (lazo - .6) / .4)) : .42), pl = 0, v; for (v = 0; v < 3; v++) { var pz = s - ((tk * .0105 + v / 3 + o.f) % 1.0); pl += Math.exp(-pz * pz * ds * ds / 46); } w *= 1 + ca * pl; }      /* el negro baja en bultos hacia el cursor */
+            else if (o.w > .5) { var ca = (i === 0 ? 1.9 * Math.min(1, lazo * 8) * (1 - .8 * Math.max(0, (lazo - .6) / .4)) : .42) * flujo, pl = 0, v; for (v = 0; v < 3; v++) { var pz = s - ((tk * .0105 + v / 3 + o.f) % 1.0); pl += Math.exp(-pz * pz * ds * ds / 46); } w *= 1 + ca * pl; }      /* el negro baja en bultos hacia el cursor */
             pt(x, y, (D.x - A.x) + (E.x - B.x - D.x + A.x) * u, (D.y - A.y) + (E.y - B.y - D.y + A.y) * u, Math.max(.16, w), 1, o.id + s * ds * .11, k || j);
           }
         }
-        for (j = 0; j < o.pel.length; j++) { var h = o.pel[j]; q = sitio(o, h.s); var l = Math.hypot(q[2], q[3]) || 1, hx = -q[3] / l * h.d + q[2] / l * .5, hy = q[2] / l * h.d + q[3] / l * .5; l = Math.hypot(hx, hy); pelo(q[0], q[1], hx / l, hy / l, h.l * Math.min(1, ds / 50) * (o.e === 2 ? 1 : .5), h.c, h.w, .8, o.id + j); }
+        for (j = 0; j < o.pel.length; j++) { var h = o.pel[j]; q = sitio(o, h.s); var l = Math.hypot(q[2], q[3]) || 1, hx = -q[3] / l * h.d + q[2] / l * .5, hy = q[2] / l * h.d + q[3] / l * .5; l = Math.hypot(hx, hy); pelo(q[0], q[1], hx / l, hy / l, h.l * Math.min(1, ds / 50) * (o.e === 2 ? 1 : .5), h.c, h.w, 1, o.id + j); }
       }
       for (i = 0; i < RE.length; i++) {      /* membranitas entre tendones */
         o = RE[i]; var a1 = T[o.a], b1 = T[o.b]; o.v += ((a1 !== b1 && a1.e === 2 && b1.e === 2 ? 1 : 0) - o.v) * .06; if (o.v < .1 || a1.e !== 2 || b1.e !== 2) continue; var q1 = sitio(a1, o.s), q2 = sitio(b1, Math.min(.95, o.s + o.d)); for (j = 0; j <= 6; j++) { s = j / 6; pt(q1[0] + (q2[0] - q1[0]) * s, q1[1] + (q2[1] - q1[1]) * s + Math.sin(s * 3.1416) * 1.2, q2[0] - q1[0], q2[1] - q1[1], (.15 + .5 * Math.pow(Math.abs(s - .5) * 2, 3)) * o.v, .9, i + s, j); }
@@ -240,22 +241,26 @@
 
     /* ---- piel del botón: píldora mojada que se hincha hacia el cursor ---- */
     function piel() {
-      var x, y, q = 0, r = borde(ac), bx = r[0] - r[2] * 6 - gx0, by1 = r[1] - r[3] * 6 - gy0, ccx = cx - gx0, ccy = cy - gy0, hi = 8.5 * hin;
+      var x, y, q = 0, r = borde(ac), bx = r[0] - r[2] * 6 - gx0, by1 = r[1] - r[3] * 6 - gy0, ccx = cx - gx0, ccy = cy - gy0, hi = bulto;
       for (y = 0; y < gh; y++) for (x = 0; x < gw; x++, q++) {
         var px = (x + .5) * C, py = (y + .5) * C, o = Math.hypot(Math.max(0, Math.abs(px - ccx) - re), py - ccy) - hb, dx = px - bx, dy = py - by1, g = Math.exp(-(dx * dx + dy * dy) / 380); o -= hi * g;
         if (o > 3) { HT[q] = 0; continue; } var z = o > 0 ? 0 : Math.min(1, -o / (hb * .62)); HT[q] = o > 0 ? 0 : Math.sqrt(1 - (1 - z) * (1 - z)) * 9 + hi * .55 * g * Math.min(1, z * 3);
       }
       if (lineal) gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gw, gh, 0, gl.LUMINANCE, gl.FLOAT, HT); else { for (q = 0; q < HT.length; q++) by[q] = Math.min(255, HT[q] * 12.75); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gw, gh, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, by); }
     }
+    function pinta(so) {
+      gl.useProgram(pp); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.enableVertexAttribArray(pA); gl.vertexAttribPointer(pA, 2, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(pB); gl.vertexAttribPointer(pB, 4, gl.FLOAT, false, 32, 8); gl.enableVertexAttribArray(pT); gl.vertexAttribPointer(pT, 2, gl.FLOAT, false, 32, 24);
+      gl.uniform1f(uS, so); gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0); gl.disableVertexAttribArray(pA); gl.disableVertexAttribArray(pB); gl.disableVertexAttribArray(pT);
+    }
     function dibuja(t) {
       cintas(t); piel(); empapa(); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(pp); gl.uniform2f(uW2, W, H); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, vt.subarray(0, nv * 8), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix.subarray(0, ni), gl.DYNAMIC_DRAW);
-      gl.enableVertexAttribArray(pA); gl.vertexAttribPointer(pA, 2, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(pB); gl.vertexAttribPointer(pB, 4, gl.FLOAT, false, 32, 8); gl.enableVertexAttribArray(pT); gl.vertexAttribPointer(pT, 2, gl.FLOAT, false, 32, 24);
-      gl.uniform1f(uS, 1); gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0); gl.uniform1f(uS, 0); gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0);
-      gl.disableVertexAttribArray(pA); gl.disableVertexAttribArray(pB); gl.disableVertexAttribArray(pT);
+      /* primero las sombras, luego la piel, y encima tendones y pelos: salen de ella, no de atrás */
+      pinta(1);
       /* el relieve vive en su propio cuadrito: el visor se corre hasta el botón */
       gl.viewport(Math.round(gx0 * esc), Math.round((H - gy0 - gH) * esc), Math.round(gW * esc), Math.round(gH * esc)); gl.useProgram(pr); gl.uniform2f(U.W, gW, gH); gl.uniform2f(U.G, gw, gh); gl.uniform1f(U.E, lineal ? 1 : 20); gl.uniform1i(U.X, 0); gl.uniform1f(U.T, t / 9000 % 500);
       gl.bindBuffer(gl.ARRAY_BUFFER, bq); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, gW, 0, 0, gH, gW, gH]), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(la);
+      gl.viewport(0, 0, cv.width, cv.height); pinta(0);
       R0.classList.toggle('vn-preso', preso); cur.style.opacity = preso ? 1 : 0; cur.style.transform = 'translate(' + (m.x + ox - 4) + 'px,' + (m.y + oy - 4) + 'px) rotate(' + ang + 'rad)'; luz.style.opacity = (.35 + .65 * Math.max(prox, fza)).toFixed(3);
     }
     function vivo() { if (prox > .01 || preso || hin > .01) return true; for (var i = 0; i < N; i++) if (T[i].e) return true; return false; }
