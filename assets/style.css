@@ -122,3 +122,9 @@ pre.code code { background: none; padding: 0; font-size: inherit; }
 .shot { margin: 24px 0 28px; }
 .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
 .shot figcaption { font-size: 14px; color: var(--mute); margin-top: 8px; }
+
+/* un solo cursor en toda la página: flecha negra con filo blanco */
+@media (hover: hover) and (pointer: fine) {
+  html, html * { cursor: url(cursor.png) 4 4, default; cursor: -webkit-image-set(url(cursor.png) 1x, url(cursor-2x.png) 2x) 4 4, default; cursor: image-set(url(cursor.png) 1x, url(cursor-2x.png) 2x) 4 4, default; }
+  input, textarea, [contenteditable] { cursor: text; }
+}
