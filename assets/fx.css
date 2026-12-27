@@ -28,18 +28,16 @@ main[lang=en] { display: none; }
 .flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: var(--accent); mix-blend-mode: difference; animation: flash .55s ease-out forwards; }
 @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
 
-/* líneas de luz de fondo (lineas.js): detrás de todo y más suaves del lado del texto */
-.lineas-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: .62; -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / .28), #000 62%); mask-image: linear-gradient(90deg, rgb(0 0 0 / .28), #000 62%); }
-@media (max-width: 720px) { .lineas-cv { opacity: .3; -webkit-mask-image: none; mask-image: none; } }
+/* líneas de luz de fondo (lineas.js): detrás de todo; nacen del logo JK */
+.lineas-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: .6; }
+@media (max-width: 720px) { .lineas-cv { opacity: .32; } }
 
-/* hongo negro que se come el botón (hongo.js): capa encima, el botón no cambia */
+/* simbionte (simbionte.js): capa viva encima del botón; el botón y el cursor no cambian */
 .btns { position: relative; }
 .btns .btn { border-radius: 999px; }
-.hongo-cv, .hongo-tx { position: absolute; pointer-events: none; max-width: none; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-.hongo-cv { z-index: 2; filter: drop-shadow(0 7px 6px rgb(0 0 0 / .42)); }
-.hongo-agarra, .hongo-agarra * { cursor: none !important; }
-.hongo-lupa { position: fixed; left: 0; top: 0; z-index: 1; width: 36px; height: 36px; border-radius: 50%; pointer-events: none; opacity: 0; -webkit-backdrop-filter: blur(3px) brightness(.8); backdrop-filter: blur(3px) brightness(.8); }
-.hongo-tx { z-index: 3; text-align: center; white-space: nowrap; color: #f4f7f8; font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 0 5px #000, 0 0 2px #000; opacity: 0; }
+.simb-cv, .simb-tx { position: absolute; pointer-events: none; max-width: none; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.simb-cv { z-index: 2; }
+.simb-tx { z-index: 3; opacity: 0; text-align: center; white-space: nowrap; color: #f4f7f8; font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 0 6px #000, 0 0 3px #000, 0 1px 1px #000; }
 
 /* sello JK (intro, clics, lluvia) */
 .intro-seal, .stamp, .rain { position: absolute; width: 140px; height: 140px; pointer-events: none; }

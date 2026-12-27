@@ -83,9 +83,10 @@
   /* ---------- texto que se descifra ---------- */
   var GL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*+<>/=_01JK✦';
   function scramble(el) {
+    if (!el._sc) el.style.height = el.offsetHeight + 'px';   /* alto fijo mientras cambia: nada se corre */
     var fin = el._sc ? el._fin : el.textContent; if (el._sc) cancelAnimationFrame(el._sc); el._fin = fin;
     var t0 = performance.now(), dur = 650 + fin.length * 18;
-    clearTimeout(el._st); el._st = setTimeout(function () { if (el._sc) cancelAnimationFrame(el._sc); el._sc = 0; el.textContent = fin; }, dur + 120);
+    clearTimeout(el._st); el._st = setTimeout(function () { if (el._sc) cancelAnimationFrame(el._sc); el._sc = 0; el.textContent = fin; el.style.height = ''; }, dur + 120);
     (function f(t) {
       var p = Math.min(1, (t - t0) / dur), n = Math.floor(p * fin.length), s = fin.slice(0, n);
       for (var i = n; i < fin.length; i++) s += fin[i] === ' ' ? ' ' : GL[(Math.random() * GL.length) | 0];
@@ -93,7 +94,7 @@
       if (p < 1) el._sc = requestAnimationFrame(f); else { el.textContent = fin; el._sc = 0; }
     })(t0);
   }
-  $$('.scramble').forEach(function (el) { if (fine) el.addEventListener('mouseenter', function () { scramble(el); }); });
+  /* 27 dic 2026: el título se descifra una sola vez al entrar; al pasar el ratón movía toda la página */
 
   /* ---------- contadores ---------- */
   function count(el) {
