@@ -89,14 +89,14 @@
     /* el negro entra por donde lo tocó la hebra y lo va cubriendo hasta quedarse con toda su forma */
     function comeCursor() {
       var i, q, x, y, v, t, n = 0, su = 0, max = 0; 
-      for (i = 0; i < F.length; i++) if (F[i].e === 1) { if (fase !== 3 && ag > .05 && !(tick % 8)) { t = F[i].n[F[i].n.length - 1]; x = Math.max(1, Math.min(LN - 2, t.x - m.x + FL | 0)); y = Math.max(1, Math.min(LN - 2, t.y - m.y + FL | 0)); q = y * LN + x; for (n = 0; n < 9; n++) { v = q + (n % 3 - 1) + ((n / 3 | 0) - 1) * LN; if (v > 0 && v < LN * LN && KC[v] < .11) KC[v] = .11; } n = 0; } }
+      for (i = 0; i < F.length; i++) if (F[i].e === 1) { if (fase !== 3 && ag > .05 && Math.hypot(mc.x - m.x, mc.y - m.y) < 1 && !(tick % 8)) { t = F[i].n[F[i].n.length - 1]; x = Math.max(1, Math.min(LN - 2, t.x - m.x + FL | 0)); y = Math.max(1, Math.min(LN - 2, t.y - m.y + FL | 0)); q = y * LN + x; for (n = 0; n < 9; n++) { v = q + (n % 3 - 1) + ((n / 3 | 0) - 1) * LN; if (v > 0 && v < LN * LN && KC[v] < .11) KC[v] = .11; } n = 0; } }
       if (!toca && !comido) return;
-      for (y = 1; y < LN - 1; y++) for (x = 1; x < LN - 1; x++) { q = y * LN + x; v = KC[q]; v += (KC[q - 1] + KC[q + 1] + KC[q - LN] + KC[q + LN] - 4 * v) * .06; v = toca ? v + RC[q] * (.8 + ag * 1.8) * v * (1 - v) + (comido > .7 ? .004 * (1 - v) : 0) : v * .985 - .0012 - RC[q] * .03; KD[q] = v = v < .002 ? 0 : v; if (fo.h[q]) { n++; su += Math.min(1, v * 1.2); if (v > max) max = v; } }
-      v = KC; KC = KD; KD = v; comido = max > 0 ? su / n : 0; if (!comido) KC.fill(0); var fuera = mr.x < 0 || mr.y < 0 || mr.x > W || mr.y > H; if (fuera) { KC.fill(0); comido = 0; } tapaCursor(comido > 0 && max > (oculto ? .004 : .05) && !fuera);
+      for (y = 1; y < LN - 1; y++) for (x = 1; x < LN - 1; x++) { q = y * LN + x; v = KC[q]; v += (KC[q - 1] + KC[q + 1] + KC[q - LN] + KC[q + LN] - 4 * v) * .06; v = toca ? v + RC[q] * (.8 + ag * 1.8) * v * (1 - v) + (comido > .7 ? .004 * (1 - v) : 0) : v * .965 - .0015 - RC[q] * .06; KD[q] = v = v < .002 ? 0 : v; if (fo.h[q]) { n++; su += Math.min(1, v * 1.2); if (v > max) max = v; } }
+      v = KC; KC = KD; KD = v; comido = max > 0 ? su / n : 0; if (!comido) KC.fill(0); var fuera = mr.x < 0 || mr.y < 0 || mr.x > W || mr.y > H; if (fuera) { KC.fill(0); comido = 0; } tapaCursor(toca > 0 && comido > 0 && max > (oculto ? .004 : .05) && !fuera);
     }
 
     var W, H, bw, bh, cx, cy, ha, hb, gw, gh, esc = 1, by = null, tope = 2, lentos = 0, raf = 0, vis = true, cerca = false, listo = false;
-    var HT, HB, K, K2, DE, rit, fue, GR, dbx = [0, 0, 0, 0], quieto = 0, mr = { x: 0, y: 0 }, re = { x: 0, y: 0 }, vs = { x: 0, y: 0 }, ag = 0, hund = 0, pf = 0, mad = 0, jefe = null, tir = { x: 0, y: 0 }, ten = 0, solo = 0, en = 0, calma = 0, vh = { x: 0, y: 0 }, ma = { x: 0, y: 0 }, tn = 0, dNet = 1e9, jala = false, SUB, up = null, TS = 32, tw, th, TO, TQ, nq = 0, ox0 = 0, oy0 = 0,   // mr: mano real; m: cursor que se ve; ag: fuerza del agarre 0-1; ab: cuánto se lo ha tragado
+    var HT, HB, K, K2, DE, rit, fue, GR, dbx = [0, 0, 0, 0], quieto = 0, mr = { x: 0, y: 0 }, re = { x: 0, y: 0 }, vs = { x: 0, y: 0 }, ag = 0, hund = 0, pf = 0, mad = 0, jefe = null, tir = { x: 0, y: 0 }, ten = 0, solo = 0, mc = { x: 0, y: 0 }, en = 0, calma = 0, vh = { x: 0, y: 0 }, ma = { x: 0, y: 0 }, tn = 0, dNet = 1e9, jala = false, SUB, up = null, TS = 32, tw, th, TO, TQ, nq = 0, ox0 = 0, oy0 = 0,   // mr: mano real; m: cursor que se ve; ag: fuerza del agarre 0-1; ab: cuánto se lo ha tragado
       PX = 0, PY = 0, muerta = false, letras, kx0, kx1, ky0, ky1, m = { x: 0, y: 0 }, s = { x: 0, y: 0 };
     var fase = 0, t0 = 0, acum = 0, tick = 0, desde = 0, cub = 0, tapa = 0;   // fase: 0 dormido, 1 sale la primera hebra, 2 se expande, 3 se recoge
 
@@ -210,13 +210,13 @@
           /* primero apenas lo roza y se le pega; el agarre entra suave */
           f.aga = Math.min(1, f.aga + .014); g = .03 + .62 * f.aga * f.aga * (3 - 2 * f.aga); t.x += (s.x + Math.cos(f.an) * f.ra - t.x) * g; t.y += (s.y + Math.sin(f.an) * f.ra - t.y) * g; t.vx = t.vy = 0;
           /* si te lo llevas, la hebra crece detrás del cursor y se va pegando al piso: así se deja arrastrar sin límite */
-          if (f !== jefe && jefe && !jala && f.aga > .5 && Math.hypot(t.x - t.hx, t.y - t.hy) > 15) { f.e = 2; f.max = 0; t.hx = t.x; t.hy = t.y; }      /* solo una carga; las demás lo dejan ir y se quedan pegadas donde están */
+          if (f !== jefe && jefe && f.aga > .5 && Math.hypot(t.x - t.hx, t.y - t.hy) > 15) { f.e = 2; f.max = 0; t.hx = t.x; t.hy = t.y; }      /* solo una carga; las demás lo dejan ir y se quedan pegadas donde están */
           for (var nu = 0; nu < 1 && f === jefe && tn < MAXN + 500; nu++) {
             p = n[L - 1]; ax = t.x - p.x; ay = t.y - p.y; al = Math.hypot(ax, ay); if (al < PS * 1.5 || f.aga < .25) break;
             var nw = nodo(p.x + ax / al * PS + (az() - .5) * .4, p.y + ay / al * PS + (az() - .5) * .4); nw.r = p.r * .93; n.splice(L, 0, nw); L++; tn++; sella(nw.hx, nw.hy); t.hx = t.x; t.hy = t.y;
           }
           /* y si él lo recoge, la hebra se acorta */
-          if (jala && L > 4 && !n[L - 1].ex && Math.hypot(t.x - n[L - 2].x, t.y - n[L - 2].y) < PS * 1.2) { n.splice(L - 1, 1); L--; t.hx = t.x; t.hy = t.y; }
+          if (f === jefe && L > 4 && !n[L - 1].ex && Math.hypot(t.x - n[L - 2].x, t.y - n[L - 2].y) < PS * 1.2) { n.splice(L - 1, 1); L--; t.hx = t.x; t.hy = t.y; }
           for (k = L - 1; k > 0; k--) { p = n[k]; e = n[k + 1]; ax = e.x - p.x; ay = e.y - p.y; al = Math.hypot(ax, ay); if (al > PS * 1.15) { g = (al - PS * 1.15) / al * .86; p.x += ax * g; p.y += ay * g; p.vx *= .5; p.vy *= .5; } p.hx += (p.x - p.hx) * .006; p.hy += (p.y - p.hy) * .006; }
           t.hx += (t.x - t.hx) * .006; t.hy += (t.y - t.hy) * .006;
         }
@@ -271,29 +271,25 @@
       v = K; K = K2; K2 = v; cub = tot ? sum / tot : 0; tapa = vivo > 0 ? 1 : 0; if (!tapa) { K.fill(0); K2.fill(0); GR.fill(0); }
     }
 
-    /* ---- agarre: la hebra es dura, no elástica. La fuerza de la mano se acumula en «tir» y el cursor solo cede despacio, tenso; si la mano
-       se queda quieta, lo va recogiendo hacia el botón. Un tirón más fuerte que el agarre lo suelta ---- */
+    /* ---- agarre: el cursor nunca se separa de la mano. «re» es hasta donde el hongo alcanza a seguirla; la diferencia es la tensión:
+       el cursor se retrasa apenas unos píxeles (más tensión, más cerca del tope), la hebra se pone recta, y si te pasas, se zafa ---- */
     function agarra() {
-      var i, f, n, k, d, bx, by2, fl, px = m.x, py = m.y, dx = mr.x - ma.x, dy = mr.y - ma.y, mano = Math.hypot(dx, dy); ma.x = mr.x; ma.y = mr.y;
+      var i, n, k, d, bx, by2, dx = mr.x - ma.x, dy = mr.y - ma.y, mano = Math.hypot(dx, dy); ma.x = mr.x; ma.y = mr.y;
       if (jefe && (jefe.e !== 1 || F.indexOf(jefe) < 0)) jefe = null;
       toca = 0; for (i = 0; i < F.length; i++) if (F[i].e === 1) { toca++; if (!jefe) jefe = F[i]; }
       calma = mano < .4 ? calma + 1 : 0;
       if (toca) { ag = Math.min(1, ag + .0030); mad = Math.min(1, mad + .00095 + mano * .0006); en = Math.max(0, Math.min(1, en - .0007 + mano * .008 + (mad < .7 ? .003 : 0))); } else ag = Math.max(0, ag - .02);
-      if (oculto && toca) {
-        fl = (1 - ag) * (1 - ag); tir.x += dx; tir.y += dy; ten = Math.hypot(tir.x, tir.y);
-        if (ten > .01) { k = Math.min(ten * (.030 + .5 * fl), .95 + 9 * fl); m.x += tir.x / ten * k; m.y += tir.y / ten * k; k = 1 - k / ten; if (calma > 4) k *= .975; tir.x *= k; tir.y *= k; }
-        pf += ((calma > 8 && ag > .45 && comido > .9 ? 1 : 0) - pf) * (calma > 8 ? .022 : .20);
-        bx = Math.max(cx - ha + hb, Math.min(cx + ha - hb, m.x + fo.c[0])) - fo.c[0]; by2 = cy - fo.c[1]; d = Math.hypot(bx - m.x, by2 - m.y) || 1;
-        k = Math.min(d * .05, .95) * pf; m.x += (bx - m.x) / d * k; m.y += (by2 - m.y) / d * k; hund += ((d < 7 ? 1 : 0) - hund) * .02;
-        if (ten > 45 + 135 * ag) { for (i = 0; i < F.length; i++) if (F[i].e === 1) { F[i].e = 2; F[i].suelta = tick; F[i].vida = F[i].edad + 500 + az() * 900; } ag *= .15; toca = 0; jefe = null; }
-      } else {
-        tir.x = tir.y = ten = pf = 0; hund *= .92;
-        if (oculto) { m.x += dx + (mr.x - m.x) * .055; m.y += dy + (mr.y - m.y) * .055; }
-      }
-      jala = pf > .05; vs.x = m.x - px; vs.y = m.y - py;
-      if (oculto && toca && jala) for (i = 0; i < F.length; i++) for (f = F[i], n = f.n, k = 1; k < n.length; k++) { d = Math.hypot(n[k].hx - s.x, n[k].hy - s.y); if (d < 46 && !f.piel) { d = 1 - d / 46; d *= .9 * (2 - d); n[k].hx += vs.x * d; n[k].hy += vs.y * d; } }      /* la masa que lo envuelve se va con él */
+      if (toca && oculto) {
+        bx = Math.max(cx - ha + hb, Math.min(cx + ha - hb, mr.x)) - mr.x; by2 = cy - mr.y; d = Math.hypot(bx, by2) || 1;
+        pf += ((calma > 10 && ag > .4 && d > 30 ? 1 : 0) - pf) * .02; bx = mr.x + bx / d * 20 * pf; by2 = mr.y + by2 / d * 20 * pf;
+        d = Math.hypot(bx - re.x, by2 - re.y); if (d > .01) { k = Math.min(d * .06, 1.7) / d; re.x += (bx - re.x) * k; re.y += (by2 - re.y) * k; }
+        ten = Math.hypot(re.x - mr.x, re.y - mr.y); k = ten > .01 ? 15 * ag * (1 - Math.exp(-ten / 26)) / ten : 0; m.x = mr.x + (re.x - mr.x) * k; m.y = mr.y + (re.y - mr.y) * k;
+        if (ten > 40 + 50 * ag) { for (i = 0; i < F.length; i++) if (F[i].e === 1) { F[i].e = 2; F[i].suelta = tick; F[i].vida = F[i].edad + 500 + az() * 900; } ag *= .15; toca = 0; jefe = null; }
+      } else { ten = pf = 0; }
+      if (!toca || !oculto) { m.x = re.x = mr.x; m.y = re.y = mr.y; }
+      if (toca && !(comido && Math.hypot(mc.x - m.x, mc.y - m.y) > 40)) { mc.x = m.x; mc.y = m.y; }      /* al zafarse, la cáscara negra se queda donde estaba y el cursor sale limpio */
       /* tensa como cuerda: la que carga se endereza poco a poco */
-      if (jefe) { k = Math.min(1, ten / 50 + pf) * .10; n = jefe.n; if (k > .004) for (i = Math.max(1, n.length - 90); i < n.length - 1; i++) { n[i].hx += ((n[i - 1].hx + n[i + 1].hx) / 2 - n[i].hx) * k; n[i].hy += ((n[i - 1].hy + n[i + 1].hy) / 2 - n[i].hy) * k; } }
+      if (jefe) { k = Math.min(1, ten / 45) * .10; n = jefe.n; if (k > .004) for (i = Math.max(1, n.length - 90); i < n.length - 1; i++) { n[i].hx += ((n[i - 1].hx + n[i + 1].hx) / 2 - n[i].hx) * k; n[i].hy += ((n[i - 1].hy + n[i + 1].hy) / 2 - n[i].hy) * k; } }
     }
 
     function simula() {
@@ -312,14 +308,14 @@
     function relieve() {
       var q, x, y, i, k, p, c, z, o, h, u = [gw - 2, gh - 2, 1, 1], w2, h2; if (up) for (y = up[1]; y <= up[3]; y++) HT.fill(0, y * gw + up[0], y * gw + up[2] + 1);
       if (tapa) u = [Math.max(1, dbx[0] - 3), Math.max(1, dbx[1] - 3), Math.min(gw - 2, dbx[2] + 3), Math.min(gh - 2, dbx[3] + 3)];
-      if (comido) { x = (m.x - FL) / C | 0; y = (m.y - FL) / C | 0; u = [Math.max(1, Math.min(u[0], x - 1)), Math.max(1, Math.min(u[1], y - 1)), Math.min(gw - 2, Math.max(u[2], x + 40)), Math.min(gh - 2, Math.max(u[3], y + 40))]; }
+      if (comido) { x = (mc.x - FL) / C | 0; y = (mc.y - FL) / C | 0; u = [Math.max(1, Math.min(u[0], x - 1)), Math.max(1, Math.min(u[1], y - 1)), Math.min(gw - 2, Math.max(u[2], x + 40)), Math.min(gh - 2, Math.max(u[3], y + 40))]; }
       if (tapa) for (y = dbx[1]; y <= dbx[3]; y++) for (x = dbx[0]; x <= dbx[2]; x++) { q = y * gw + x; c = K[q]; if (c < .09) continue; c = (c - .09) / .40; c = c > 1 ? 1 : c * (2 - c); z = GR[q] < .45 ? 0 : (GR[q] - .45) / .5; z = z > 1 ? 1 : z * z * (3 - 2 * z); var fi = Math.min(HB[q], 1.3 + HB[q] * .16); HT[q] = c * (fi + (HB[q] - fi) * z); }
       /* las venas que quedaron debajo de la película se le notan por encima */
       if (tapa) for (i = 0; i < F.length; i++) for (p = F[i].n, k = 1; k < p.length; k++) { q = celda(p[k].x, p[k].y); if (K[q] < .15 || comido && Math.hypot(p[k].x - s.x, p[k].y - s.y) < 13) continue; z = p[k].r * (1.5 - (fue[q] < 0 ? 1.1 * Math.min(1, GR[q] * 1.2) : 0)) * Math.min(1, K[q] * 1.6) * (.8 + .5 * p[k].ir); c = HT[q] + z; for (y = -1; y <= 1; y++) for (x = -1; x <= 1; x++) { o = q + y * gw + x; h = c - (x * x + y * y) * .42 * z; if (h > HT[o] && K[o] > .12) HT[o] += (h - HT[o]) * .7; } }
       if (comido) {      /* el cursor devorado: su silueta en negro mojado, pegada al punto exacto del ratón */
-        var ax = Math.max(1, (m.x - FL) / C | 0), ay = Math.max(1, (m.y - FL) / C | 0), bx = Math.min(gw - 2, ax + LN / C | 0), by3 = Math.min(gh - 2, ay + LN / C | 0);
+        var ax = Math.max(1, (mc.x - FL) / C | 0), ay = Math.max(1, (mc.y - FL) / C | 0), bx = Math.min(gw - 2, ax + LN / C | 0), by3 = Math.min(gh - 2, ay + LN / C | 0);
         for (y = ay; y <= by3; y++) for (x = ax; x <= bx; x++) {
-          var lx = (x + .5) * C - m.x + FL - .5, ly = (y + .5) * C - m.y + FL - .5, i0 = lx | 0, j0 = ly | 0; if (lx < 0 || ly < 0 || i0 > LN - 2 || j0 > LN - 2) continue; lx -= i0; ly -= j0; q = j0 * LN + i0;
+          var lx = (x + .5) * C - mc.x + FL - .5, ly = (y + .5) * C - mc.y + FL - .5, i0 = lx | 0, j0 = ly | 0; if (lx < 0 || ly < 0 || i0 > LN - 2 || j0 > LN - 2) continue; lx -= i0; ly -= j0; q = j0 * LN + i0;
           h = (fo.h[q] * (1 - lx) + fo.h[q + 1] * lx) * (1 - ly) + (fo.h[q + LN] * (1 - lx) + fo.h[q + LN + 1] * lx) * ly; if (h < .1) continue;
           c = Math.min(1, Math.max(0, (KC[q] - .08) / .4)); h *= c * (1 - .9 * hund) ; o = y * gw + x; if (h > .05) HT[o] = Math.max(HT[o] * (1 - .5 * c) + h, h);
         }
@@ -355,7 +351,7 @@
             var d = (L - k - t) * PS, r = (ra + (q.r - ra) * t) * fi * (1 + .42 * (p.j + (q.j - p.j) * t)), env = Math.min(1, (k + t) / 4);
             r *= 1 + viva * env * Math.sin(ph + d * ONDA) + cu * env * Math.sin((k + t) * 1.5 + f.sem);
             if (f.e === 0) r = (r + .17 * Math.exp(-(d - 3) * (d - 3) / 9)) * Math.min(1, .35 + d / 2.4); else if (f.e === 3 || f.e === 2 && !f.une) r *= Math.min(1, .25 + d / 11);
-            var sc = 1; if (comido && x > m.x - FL && y > m.y - FL && x < m.x + 33 && y < m.y + 33) { o = (y - m.y + FL | 0) * LN + (x - m.x + FL | 0); if (fo.h[o]) sc = 1 - Math.min(1, KC[o] * 2); }
+            var sc = 1; if (comido && x > mc.x - FL && y > mc.y - FL && x < mc.x + 33 && y < mc.y + 33) { o = (y - mc.y + FL | 0) * LN + (x - mc.x + FL | 0); if (fo.h[o]) sc = 1 - Math.min(1, KC[o] * 2); }
             punto(x, y, gx / g, gy / g, Math.max(.16, r), sc * (1 - (fue[o = celda(x, y)] < 0 ? .92 : .6) * Math.min(1, Math.max(0, K[o] - .15) * 1.8)), .55, k || j);
           }
         }
@@ -433,7 +429,7 @@
     }, { passive: true });
     function suelta() { cerca = false; KC.fill(0); comido = ag = hund = pf = ten = tir.x = tir.y = 0; tapaCursor(false); }
     /* si ya se tragó el cursor, el clic vale para lo que se ve, no para donde quedó la mano */
-    document.addEventListener('click', function (e) { if (!e.isTrusted || !oculto || Math.hypot(m.x - mr.x, m.y - mr.y) < 14) return; e.preventDefault(); e.stopPropagation(); if (pastilla(m.x + fo.c[0], m.y + fo.c[1]) < 2) b.click(); }, true);
+    document.addEventListener('click', function (e) { if (!e.isTrusted || !oculto || Math.hypot(m.x - mr.x, m.y - mr.y) < 30) return; e.preventDefault(); e.stopPropagation(); if (pastilla(m.x + fo.c[0], m.y + fo.c[1]) < 2) b.click(); }, true);
     document.addEventListener('mouseleave', suelta); addEventListener('blur', suelta); addEventListener('scroll', function () { if (fase || cerca) suelta(); }, { passive: true, capture: true });
     ['pointercancel', 'dragstart', 'contextmenu'].forEach(function (k) { addEventListener(k, suelta); }); addEventListener('resize', function () { suelta(); medir(); }); medir(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
     if (window.MutationObserver) new MutationObserver(medir).observe(b, { childList: true, characterData: true, subtree: true });
