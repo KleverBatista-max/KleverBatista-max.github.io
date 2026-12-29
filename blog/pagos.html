@@ -51,7 +51,7 @@
   <h2>El vencimiento con listas</h2>
   <p>El formulario que trae CyberSource pide el mes en una lista y el año en otra. Me molestaba cada vez que lo veía. En la tarjeta dice 12/30, y lo natural es escribir eso.</p>
   <p>Busqué la opción para cambiarlo, probé la versión siguiente del formulario y nada: las mismas listas. La salida fue usar otra modalidad, Microform, donde el número y el código siguen siendo campos de CyberSource y el vencimiento es un campo mío. Acepta <code>12/30</code>, <code>1230</code> y <code>12/2030</code>, y pone la barra solo.</p>
-  <p>Suena a detalle, pero cambia bastante por dentro. Con el formulario de ellos, CyberSource lleva la verificación y el cobro. Con el mío, cada paso lo da mi servidor. Ya cobró bien en el ambiente de pruebas del banco, con código, sin código y con rechazo. Lo tengo encendido en un solo enlace mientras entra el primer pago real.</p>
+  <p>Suena a detalle, pero cambia bastante por dentro. Con el formulario de ellos, CyberSource lleva la verificación y el cobro. Con el mío, cada paso lo da mi servidor. Ya cobró bien en el ambiente de pruebas del banco, con código, sin código y con rechazo. Desde hoy es el formulario que ven mis clientes.</p>
   <p>Publiqué esas piezas en GitHub, con una demostración para el ambiente de pruebas: <a href="https://github.com/KleverBatista-max/cybersource-microform-node">cybersource-microform-node</a>.</p>
 
   <h2>Cuadrar con el banco</h2>
@@ -105,7 +105,7 @@
   <h2>The expiry dropdowns</h2>
   <p>CyberSource's own form asks for the month in one dropdown and the year in another. It bothered me every time I saw it. The card says 12/30, and typing that is the natural thing to do.</p>
   <p>I looked for a setting, tried the next version of the form, and got the same dropdowns. The way out was a different product, Microform, where the number and the code are still CyberSource fields and the expiry is mine. It takes <code>12/30</code>, <code>1230</code> and <code>12/2030</code>, and adds the slash by itself.</p>
-  <p>It sounds like a detail, but it changes a lot underneath. With their form, CyberSource runs the verification and the charge. With mine, my server takes each step. It has charged correctly in the bank's test environment, with a code, without one and with a decline. It is live on a single link while I wait for the first real payment.</p>
+  <p>It sounds like a detail, but it changes a lot underneath. With their form, CyberSource runs the verification and the charge. With mine, my server takes each step. It has charged correctly in the bank's test environment, with a code, without one and with a decline. As of today it is the form my customers see.</p>
   <p>I put those pieces on GitHub with a sandbox demo: <a href="https://github.com/KleverBatista-max/cybersource-microform-node">cybersource-microform-node</a>.</p>
 
   <h2>Matching the bank</h2>
