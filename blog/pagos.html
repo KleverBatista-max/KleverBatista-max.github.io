@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es" data-en-title="Card, Apple Pay and Yappy payments on my own page · John Batista"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cobrar con tarjeta, Apple Pay y Yappy en mi propia página · John Batista</title>
+<meta name="description" content="Cómo integré Visa, Mastercard, Apple Pay, Google Pay y Yappy en la página de CJK Cargo con CyberSource y Banco General, sin Shopify: 3-D Secure, cobros dobles y el vencimiento que se escribe.">
+<meta name="theme-color" content="#0f1418">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=73">
+<link rel="stylesheet" href="../assets/fx.css">
+<script>try{var l=localStorage.getItem('lang')||((navigator.language||'es').slice(0,2)==='es'?'es':'en');document.documentElement.lang=l;document.documentElement.classList.add('l-'+l)}catch(e){}</script>
+</head>
+<body><div class="page">
+<div class="bar"><a class="brand" href="../" aria-label="JK, inicio"><img class="seal" src="../assets/logo.png" alt="" width="30" height="30"></a><button class="lang" type="button" aria-label="Cambiar idioma / Change language"><span data-l="es">ES</span><span data-l="en">EN</span></button></div>
+<main class="post" lang="es">
+  <div class="meta">Diciembre 2026 · Panamá</div>
+  <h1>Cobrar con tarjeta, Apple Pay y Yappy en mi propia página</h1>
+  <p class="lede">Tengo una paquetería en Panamá, CJK Cargo: la gente compra en Estados Unidos y yo le entrego el paquete aquí. Cuando llega, mi <a href="paquetes.html">app</a> le manda un WhatsApp con el total y un enlace para pagar. Este escrito cuenta cómo hice que ese enlace cobre con Visa, Mastercard, Apple Pay, Google Pay y Yappy, sin Shopify y sin mandar al cliente a otra página.</p>
+
+  <h2>De dónde venía</h2>
+  <p>Antes el cobro era un Yappy a mi número o un enlace de tarjeta de otra empresa. Los dos servían, pero yo tenía que revisar quién pagó qué. Con el enlace de tarjeta, además, el cliente salía de mi página a una que no conocía. Con tantos mensajes falsos de paquetes dando vueltas, entiendo que alguien dude.</p>
+  <p>Quería una sola página con mi logo, el desglose y un botón. Y que al pagar, la cuenta se cerrara sola.</p>
+
+  <figure style="margin:28px 0;text-align:center"><img src="../assets/pago-portal.webp" width="780" height="1760" loading="lazy" alt="Página de pago de CJK Cargo con Google Pay, Yappy y el formulario de tarjeta" style="max-width:320px;width:100%;height:auto;border-radius:18px;border:1px solid rgba(127,127,127,.25)"><figcaption style="font-size:14px;opacity:.7;margin-top:10px">La página de pago en el teléfono. En un iPhone sale Apple Pay en lugar de Google Pay.</figcaption></figure>
+
+  <h2>Quién hace qué</h2>
+  <p>La tarjeta la procesa Banco General con CyberSource, que es de Visa. El número y el código de seguridad se escriben en campos que carga CyberSource dentro de mi página. Yo no los veo ni los guardo, y eso me quita de encima el problema más grande que tiene cobrar con tarjeta.</p>
+  <p>Yappy va aparte, con su botón oficial. El cliente toca, le llega la solicitud a su teléfono y la aprueba allá.</p>
+
+  <h2>El banco primero prueba, después abre</h2>
+  <p>Para dar las llaves de producción, el banco pide una certificación. Me mandó doce casos de 3-D Secure, que es el paso donde tu banco confirma que eres tú, a veces con un código. Hay tarjetas de prueba que pasan directo, otras que piden el código y otras que tienen que fallar.</p>
+  <p>El acceso de pruebas me llegó el 18 de diciembre y las llaves reales el 28. Ese mismo día entró la primera compra de verdad. Después probé Apple Pay con mi iPhone: a los 6 segundos la cuenta decía Pagada.</p>
+
+  <h2>Un dato que no salta a la vista</h2>
+  <p>En la dirección hay que poner la provincia. Yo mandaba <code>PA</code>, de Panamá. El pago pasaba, pero la verificación del banco salía sin garantía. CyberSource esperaba el código ISO de la provincia: <code>8</code> para Panamá. Nadie avisa de eso, solo se ve si uno lee la respuesta completa.</p>
+  <p>Otro parecido: con el idioma en <code>es_PA</code> el formulario salía en inglés. Con <code>es_US</code> sale en español.</p>
+
+  <h2>Que nadie pague dos veces</h2>
+  <p>Esta fue la parte que más pensé. Alguien puede abrir el enlace en dos pestañas, tocar dos veces el botón o pagar con Yappy mientras otra persona de la casa mete la tarjeta. Así lo dejé:</p>
+  <ul>
+    <li><strong>Antes de cobrar, la cuenta se aparta.</strong> Durante 10 minutos nadie más puede pagarla con otro método.</li>
+    <li><strong>El navegador no decide nada.</strong> Que la página diga «aprobado» no cierra la cuenta. Mi servidor le pregunta al banco por esa transacción y revisa comercio, referencia, monto y moneda.</li>
+    <li><strong>El monto sale del servidor.</strong> Si alguien cambia el precio en su navegador, no pasa nada.</li>
+    <li><strong>Si se cae el internet a mitad del cobro,</strong> la página no ofrece pagar otra vez. Primero averigua qué pasó con el primer intento.</li>
+  </ul>
+
+  <h2>El vencimiento con listas</h2>
+  <p>El formulario que trae CyberSource pide el mes en una lista y el año en otra. Me molestaba cada vez que lo veía. En la tarjeta dice 12/30, y lo natural es escribir eso.</p>
+  <p>Busqué la opción para cambiarlo, probé la versión siguiente del formulario y nada: las mismas listas. La salida fue usar otra modalidad, Microform, donde el número y el código siguen siendo campos de CyberSource y el vencimiento es un campo mío. Acepta <code>12/30</code>, <code>1230</code> y <code>12/2030</code>, y pone la barra solo.</p>
+  <p>Suena a detalle, pero cambia bastante por dentro. Con el formulario de ellos, CyberSource lleva la verificación y el cobro. Con el mío, cada paso lo da mi servidor. Ya cobró bien en el ambiente de pruebas del banco, con código, sin código y con rechazo. Lo tengo encendido en un solo enlace mientras entra el primer pago real.</p>
+  <p>Publiqué esas piezas en GitHub, con una demostración para el ambiente de pruebas: <a href="https://github.com/KleverBatista-max/cybersource-microform-node">cybersource-microform-node</a>.</p>
+
+  <h2>Cuadrar con el banco</h2>
+  <p>Para saber cuánto descuenta el banco comparé las transacciones de CyberSource con los depósitos de mi cuenta, una por una. El banco deposita la venta completa a los 2 o 3 días y descuenta aparte la comisión, un cargo fijo y el impuesto sobre esos dos. Mi app calculaba la comisión sin ese impuesto. Era poca plata por venta, pero la cuenta estaba mal.</p>
+
+  <h2>Lo que quité</h2>
+  <p>Debajo del botón puse un bloque con candados y frases de «conexión cifrada» y «verificado por tu banco». Todo era cierto y se veía peor. Lo borré. La página da más confianza limpia, con el logo, el desglose y los métodos que la gente ya conoce.</p>
+
+  <h2>Lo que aprendí</h2>
+  <ul>
+    <li><strong>Pregúntale a tu banco.</strong> Yo ya tenía ahí la cuenta y el servicio de enlaces de pago. La API estaba a un correo de distancia.</li>
+    <li><strong>Una respuesta perdida no es un pago rechazado.</strong> Si las confundes, terminas cobrando dos veces.</li>
+    <li><strong>Los rechazos también se prueban.</strong> Ahí es donde un cliente se asusta y te escribe.</li>
+  </ul>
+  <p>El código de la app es privado, porque es la herramienta de mi empresa. Si quieres cobrar así en tu negocio, <a href="../#contacto">escríbeme</a>.</p>
+  <hr>
+  <p class="foot">Hecho en Panamá.</p>
+</main>
+<main class="post" lang="en">
+  <div class="meta">December 2026 · Panama</div>
+  <h1>Card, Apple Pay and Yappy payments on my own page</h1>
+  <p class="lede">I run a small parcel company in Panama, CJK Cargo: people shop in the United States and I hand them the package here. When it arrives, my <a href="paquetes.html">app</a> sends them a WhatsApp with the total and a payment link. This is how I made that link take Visa, Mastercard, Apple Pay, Google Pay and Yappy (Panama's phone payments), without Shopify and without sending the customer to another site.</p>
+
+  <h2>Where I started</h2>
+  <p>Payments used to be a Yappy to my number or a card link from another company. Both worked, but I had to check who had paid for what. The card link also took the customer from my page to one they had never seen. With so many fake parcel texts going around, I understand the doubt.</p>
+  <p>I wanted one page with my logo, the breakdown and a button. And I wanted the bill to close itself once it was paid.</p>
+
+  <figure style="margin:28px 0;text-align:center"><img src="../assets/pago-portal.webp" width="780" height="1760" loading="lazy" alt="CJK Cargo payment page with Google Pay, Yappy and the card form" style="max-width:320px;width:100%;height:auto;border-radius:18px;border:1px solid rgba(127,127,127,.25)"><figcaption style="font-size:14px;opacity:.7;margin-top:10px">The payment page on a phone. An iPhone shows Apple Pay instead of Google Pay.</figcaption></figure>
+
+  <h2>Who does what</h2>
+  <p>Banco General processes the cards through CyberSource, which belongs to Visa. The card number and security code are typed into fields that CyberSource loads inside my page. I never see them or store them, and that takes away the biggest problem of accepting cards.</p>
+  <p>Yappy runs separately with its official button. The customer taps, gets the request on their phone and approves it there.</p>
+
+  <h2>The bank tests first and opens later</h2>
+  <p>Before handing over production keys, the bank asks for a certification. They sent me twelve 3-D Secure cases. That is the step where your bank confirms it is you, sometimes with a code. Some test cards go straight through, some ask for the code and some are supposed to fail.</p>
+  <p>I got sandbox access on December 18 and the real keys on the 28th. The first real purchase came in that same day. Then I tried Apple Pay with my iPhone: 6 seconds later the bill said Paid.</p>
+
+  <h2>One value that is easy to miss</h2>
+  <p>The address needs a province. I was sending <code>PA</code>, for Panama. The payment went through, but the bank's verification came back without liability protection. CyberSource wanted the ISO code of the province: <code>8</code> for Panama City. Nothing warns you. You only see it by reading the whole response.</p>
+  <p>A similar one: with the language set to <code>es_PA</code> the form showed up in English. With <code>es_US</code> it comes out in Spanish.</p>
+
+  <h2>Nobody pays twice</h2>
+  <p>I thought about this part the most. Someone can open the link in two tabs, tap the button twice, or pay with Yappy while someone else at home types in the card. This is what I did:</p>
+  <ul>
+    <li><strong>The bill is put on hold before charging.</strong> For 10 minutes nobody else can pay it with another method.</li>
+    <li><strong>The browser decides nothing.</strong> A page saying "approved" does not close the bill. My server asks the bank about that transaction and checks merchant, reference, amount and currency.</li>
+    <li><strong>The amount comes from the server.</strong> Changing the price in your browser does nothing.</li>
+    <li><strong>If the connection drops halfway through,</strong> the page does not offer to pay again. It finds out what happened to the first attempt.</li>
+  </ul>
+
+  <h2>The expiry dropdowns</h2>
+  <p>CyberSource's own form asks for the month in one dropdown and the year in another. It bothered me every time I saw it. The card says 12/30, and typing that is the natural thing to do.</p>
+  <p>I looked for a setting, tried the next version of the form, and got the same dropdowns. The way out was a different product, Microform, where the number and the code are still CyberSource fields and the expiry is mine. It takes <code>12/30</code>, <code>1230</code> and <code>12/2030</code>, and adds the slash by itself.</p>
+  <p>It sounds like a detail, but it changes a lot underneath. With their form, CyberSource runs the verification and the charge. With mine, my server takes each step. It has charged correctly in the bank's test environment, with a code, without one and with a decline. It is live on a single link while I wait for the first real payment.</p>
+  <p>I put those pieces on GitHub with a sandbox demo: <a href="https://github.com/KleverBatista-max/cybersource-microform-node">cybersource-microform-node</a>.</p>
+
+  <h2>Matching the bank</h2>
+  <p>To find out what the bank really takes, I compared CyberSource's transactions with the deposits in my account, one by one. The bank deposits the full sale after 2 or 3 days and takes out the commission, a fixed fee and the tax on both as separate lines. My app was working out the commission without that tax. It was little money per sale, but the math was wrong.</p>
+
+  <h2>What I took out</h2>
+  <p>I had added a block under the button with padlocks and lines about an "encrypted connection" and "verified by your bank". All of it was true, and it looked worse. I deleted it. The page earns more trust when it is clean, with the logo, the breakdown and payment methods people already know.</p>
+
+  <h2>What I learned</h2>
+  <ul>
+    <li><strong>Ask your bank.</strong> I already had my account and their payment links there. The API was one email away.</li>
+    <li><strong>A lost response is not a declined payment.</strong> Mix them up and you end up charging twice.</li>
+    <li><strong>Test the failures too.</strong> That is when a customer gets nervous and writes to you.</li>
+  </ul>
+  <p>The app's code is private because it is my company's tool. If you want to take payments like this in your business, <a href="../#contacto">write to me</a>.</p>
+  <hr>
+  <p class="foot">Made in Panama.</p>
+</main>
+
+
+</div>
+<script src="../assets/fx.js"></script>
+</body></html>
